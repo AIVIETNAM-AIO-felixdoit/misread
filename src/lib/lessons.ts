@@ -132,21 +132,21 @@ export const lessons: Lesson[] = [
     },
     transfer: {
       prompt:
-        "A pen costs $4. Its price is raised by $6. What is the new price?",
+        "A pen costs $4. Its price is raised to $10. What is the new price?",
       answers: [
         { id: "10", text: "$10" },
+        { id: "14", text: "$14" },
         { id: "6", text: "$6" },
-        { id: "2", text: "$2" },
       ],
       support: {
-        simpleEnglish: "A pen starts at $4. Add $6 to its price. What is the new price?",
-        vietnamese: "Bút ban đầu giá $4. Giá tăng thêm $6. Giá mới là bao nhiêu?",
-        diagram: ["$4", "+ $6", "?"],
+        simpleEnglish: "A pen starts at $4. The price changes until it is $10. What is the new price?",
+        vietnamese: "Bút ban đầu giá $4. Giá được tăng lên thành $10. Giá mới là bao nhiêu?",
+        diagram: ["$4", "→ $10", "?"],
       },
       correct: "10",
       explanation: {
-        en: "$4 + $6 = $10. ‘By’ tells you how much to add.",
-        vi: "$4 + $6 = $10. ‘By’ chỉ phần được cộng thêm.",
+        en: "The new price is $10. ‘Raised to’ names the final price, not the amount added.",
+        vi: "Giá mới là $10. ‘Raised to’ cho biết giá cuối cùng, không phải phần cộng thêm.",
       },
     },
   },
@@ -209,21 +209,21 @@ export const lessons: Lesson[] = [
     },
     transfer: {
       prompt:
-        "Noah has 5 stickers. Ava has twice as many stickers as Noah. How many stickers does Ava have?",
+        "Noah has 5 stickers. Ava has two more stickers than Noah. How many stickers does Ava have?",
       answers: [
-        { id: "10", text: "10 stickers" },
         { id: "7", text: "7 stickers" },
+        { id: "10", text: "10 stickers" },
         { id: "3", text: "3 stickers" },
       ],
       support: {
-        simpleEnglish: "Ava has two groups of 5 stickers. How many stickers?",
-        vietnamese: "Noah có 5 nhãn dán. Ava có gấp đôi số đó. Ava có bao nhiêu?",
-        diagram: ["5", "× 2", "?"],
+        simpleEnglish: "Ava has Noah's 5 stickers and 2 extra. How many stickers?",
+        vietnamese: "Noah có 5 nhãn dán. Ava có nhiều hơn Noah 2 nhãn dán. Ava có bao nhiêu?",
+        diagram: ["5", "+ 2", "?"],
       },
-      correct: "10",
+      correct: "7",
       explanation: {
-        en: "5 × 2 = 10. Twice means two equal groups.",
-        vi: "5 × 2 = 10. Twice nghĩa là gấp đôi.",
+        en: "5 + 2 = 7. ‘Two more’ adds 2; it does not double.",
+        vi: "5 + 2 = 7. ‘Two more’ là cộng thêm 2, không phải gấp đôi.",
       },
     },
   },
@@ -283,21 +283,21 @@ export const lessons: Lesson[] = [
     },
     transfer: {
       prompt:
-        "You need at least 8 stars to unlock a level. What is the smallest number of stars that works?",
+        "You can make at most 8 mistakes and still pass. What is the largest number of mistakes that works?",
       answers: [
-        { id: "8", text: "8 stars" },
-        { id: "7", text: "7 stars" },
-        { id: "9", text: "9 stars" },
+        { id: "8", text: "8 mistakes" },
+        { id: "7", text: "7 mistakes" },
+        { id: "9", text: "9 mistakes" },
       ],
       support: {
-        simpleEnglish: "You need 8 or more stars. What is the smallest number that works?",
-        vietnamese: "Cần từ 8 ngôi sao trở lên. Ít nhất bao nhiêu ngôi sao là đủ?",
-        diagram: ["7 ✕", "8 ✓", "9 ✓"],
+        simpleEnglish: "You can make 8 mistakes or fewer. What is the largest number that works?",
+        vietnamese: "Được sai nhiều nhất 8 lỗi mà vẫn đậu. Số lỗi lớn nhất có thể là bao nhiêu?",
+        diagram: ["7 ✓", "8 ✓", "9 ✕"],
       },
       correct: "8",
       explanation: {
-        en: "8 counts. ‘At least’ includes the number named.",
-        vi: "8 được tính. ‘At least’ bao gồm chính con số được nêu.",
+        en: "8 still passes. ‘At most’ includes the number named and nothing above it.",
+        vi: "Sai 8 lỗi vẫn đậu. ‘At most’ gồm chính con số đó và không vượt quá nó.",
       },
     },
   },
@@ -360,21 +360,21 @@ export const lessons: Lesson[] = [
     },
     transfer: {
       prompt:
-        "There are 5 boxes. Each box has 2 pencils. How many pencils are there altogether?",
+        "There are 5 boxes. They hold 10 pencils in total. How many pencils are there altogether?",
       answers: [
         { id: "10", text: "10 pencils" },
-        { id: "7", text: "7 pencils" },
+        { id: "50", text: "50 pencils" },
         { id: "2", text: "2 pencils" },
       ],
       support: {
-        simpleEnglish: "Five boxes have two pencils in every box. How many pencils altogether?",
-        vietnamese: "Có 5 hộp, mỗi hộp 2 bút chì. Tổng cộng có bao nhiêu bút?",
-        diagram: ["2 + 2 + 2 + 2 + 2", "?"],
+        simpleEnglish: "All 5 boxes together hold 10 pencils. How many pencils altogether?",
+        vietnamese: "Có 5 hộp. Cả 5 hộp có tổng cộng 10 bút chì. Tổng cộng có bao nhiêu bút?",
+        diagram: ["5 boxes", "10 in total", "?"],
       },
       correct: "10",
       explanation: {
-        en: "Five groups of two make 10 pencils.",
-        vi: "Năm nhóm, mỗi nhóm hai chiếc, có 10 chiếc bút chì.",
+        en: "There are 10 pencils. ‘In total’ counts all the boxes together, so do not multiply by 5.",
+        vi: "Có 10 bút chì. ‘In total’ là tổng của tất cả các hộp, nên không nhân với 5.",
       },
     },
   },
@@ -437,21 +437,21 @@ export const lessons: Lesson[] = [
     },
     transfer: {
       prompt:
-        "Twenty stickers are shared equally among 4 friends. How many stickers does each friend get?",
+        "Four friends each get 20 stickers. How many stickers do they get altogether?",
       answers: [
-        { id: "5", text: "5 stickers" },
-        { id: "16", text: "16 stickers" },
         { id: "80", text: "80 stickers" },
+        { id: "5", text: "5 stickers" },
+        { id: "24", text: "24 stickers" },
       ],
       support: {
-        simpleEnglish: "Split 20 stickers into 4 equal groups. How many in each group?",
-        vietnamese: "Chia đều 20 nhãn dán cho 4 bạn. Mỗi bạn được bao nhiêu?",
-        diagram: ["20", "÷ 4", "?"],
+        simpleEnglish: "Every one of the 4 friends gets 20 stickers. How many altogether?",
+        vietnamese: "Mỗi bạn trong 4 bạn được 20 nhãn dán. Tổng cộng có bao nhiêu nhãn dán?",
+        diagram: ["20", "× 4", "?"],
       },
-      correct: "5",
+      correct: "80",
       explanation: {
-        en: "20 ÷ 4 = 5 stickers for each friend.",
-        vi: "20 ÷ 4 = 5 nhãn dán cho mỗi bạn.",
+        en: "20 × 4 = 80. ‘Each get 20’ means every friend has 20, so multiply.",
+        vi: "20 × 4 = 80. ‘Each get 20’ nghĩa là mỗi bạn có 20, nên nhân lên.",
       },
     },
   },
@@ -511,21 +511,21 @@ export const lessons: Lesson[] = [
     },
     transfer: {
       prompt:
-        "Tara has 6 stamps. Eli has 5 more than Tara. How many stamps does Eli have?",
+        "Tara has 6 stamps. Eli has 5 fewer than Tara. How many stamps does Eli have?",
       answers: [
-        { id: "11", text: "11 stamps" },
         { id: "1", text: "1 stamp" },
+        { id: "11", text: "11 stamps" },
         { id: "30", text: "30 stamps" },
       ],
       support: {
-        simpleEnglish: "Tara has 6 stamps. Eli has 5 more than Tara. How many does Eli have?",
-        vietnamese: "Tara có 6 con tem, Eli nhiều hơn 5 con tem. Eli có bao nhiêu?",
-        diagram: ["6", "+ 5", "?"],
+        simpleEnglish: "Eli has 5 stamps less than Tara's 6. How many does Eli have?",
+        vietnamese: "Tara có 6 con tem, Eli ít hơn Tara 5 con tem. Eli có bao nhiêu?",
+        diagram: ["6", "− 5", "?"],
       },
-      correct: "11",
+      correct: "1",
       explanation: {
-        en: "6 + 5 = 11. ‘More than’ adds to the starting amount.",
-        vi: "6 + 5 = 11. ‘More than’ cộng thêm vào số ban đầu.",
+        en: "6 − 5 = 1. ‘Fewer than’ subtracts, even though it looks like ‘more than’.",
+        vi: "6 − 5 = 1. ‘Fewer than’ là trừ đi, dù trông giống ‘more than’.",
       },
     },
   },
@@ -585,21 +585,21 @@ export const lessons: Lesson[] = [
     },
     transfer: {
       prompt:
-        "Kai has 12 cards. Jo has 5 fewer than Kai. How many cards does Jo have?",
+        "Kai has 12 cards. Jo has 5 more than Kai. How many cards does Jo have?",
       answers: [
-        { id: "7", text: "7 cards" },
         { id: "17", text: "17 cards" },
+        { id: "7", text: "7 cards" },
         { id: "5", text: "5 cards" },
       ],
       support: {
-        simpleEnglish: "Jo has five less than Kai's 12 cards. How many cards?",
-        vietnamese: "Kai có 12 thẻ, Jo ít hơn 5 thẻ. Jo có bao nhiêu?",
-        diagram: ["12", "− 5", "?"],
+        simpleEnglish: "Jo has Kai's 12 cards and 5 extra. How many cards?",
+        vietnamese: "Kai có 12 thẻ, Jo nhiều hơn Kai 5 thẻ. Jo có bao nhiêu?",
+        diagram: ["12", "+ 5", "?"],
       },
-      correct: "7",
+      correct: "17",
       explanation: {
-        en: "12 − 5 = 7. ‘Fewer than’ subtracts from the starting amount.",
-        vi: "12 − 5 = 7. ‘Fewer than’ bớt đi từ số ban đầu.",
+        en: "12 + 5 = 17. ‘More than’ adds, even though it looks like ‘fewer than’.",
+        vi: "12 + 5 = 17. ‘More than’ là cộng thêm, dù trông giống ‘fewer than’.",
       },
     },
   },
@@ -659,21 +659,21 @@ export const lessons: Lesson[] = [
     },
     transfer: {
       prompt:
-        "A runner covers 4 kilometers per hour. How far does the runner go in 5 hours?",
+        "A runner covers 20 kilometers in total over 5 hours at a steady pace. How far does the runner go in one hour?",
       answers: [
+        { id: "4", text: "4 kilometers" },
+        { id: "100", text: "100 kilometers" },
         { id: "20", text: "20 kilometers" },
-        { id: "9", text: "9 kilometers" },
-        { id: "1", text: "1 kilometer" },
       ],
       support: {
-        simpleEnglish: "The runner goes 4 kilometers every hour for 5 hours. How far?",
-        vietnamese: "Người chạy đi 4 ki-lô-mét mỗi giờ trong 5 giờ. Tổng quãng đường là bao nhiêu?",
-        diagram: ["4 km/hour", "× 5 hours", "?"],
+        simpleEnglish: "In 5 hours the runner goes 20 kilometers altogether. How far in one hour?",
+        vietnamese: "Trong 5 giờ, người chạy đi tổng cộng 20 ki-lô-mét với tốc độ đều. Mỗi giờ đi được bao xa?",
+        diagram: ["20 km", "÷ 5 hours", "?"],
       },
-      correct: "20",
+      correct: "4",
       explanation: {
-        en: "4 × 5 = 20 kilometers over five hours.",
-        vi: "4 × 5 = 20 ki-lô-mét trong năm giờ.",
+        en: "20 ÷ 5 = 4 kilometers. ‘In total’ is the whole trip, so divide to find one hour.",
+        vi: "20 ÷ 5 = 4 ki-lô-mét. ‘In total’ là cả chặng đường, nên chia ra để tìm quãng đường mỗi giờ.",
       },
     },
   },

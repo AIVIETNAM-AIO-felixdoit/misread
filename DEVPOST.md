@@ -14,7 +14,7 @@ An English math word problem can go wrong before the calculation begins. Misread
 
 ## What it does
 
-In each short lesson, the learner solves an English word problem, answers a meaning check, and completes a calculation without the tricky wording. Misread uses those two checks to suggest whether the wording, math, both, or an isolated slip may need attention. It then provides a simpler English explanation, a selected support-language explanation, a visual model, and a fresh question to apply the phrase. In the first lesson, learners can switch between “raised by” and “raised to” and see the amount added and final price change immediately.
+In each short lesson, the learner solves an English word problem, answers a meaning check, and completes a calculation without the tricky wording. Misread uses those two checks to suggest whether the wording, math, both, or an isolated slip may need attention. It then provides a simpler English explanation, a selected support-language explanation, a visual model, and a fresh question built on the look-alike phrase (for example “raised to” after a lesson on “raised by”), so the learner has to read the wording rather than repeat a pattern. In the first lesson, learners can switch between “raised by” and “raised to” and see the amount added and final price change immediately.
 
 The current library contains eight curated phrase lessons. Support languages are English, Vietnamese, Spanish, Simplified Chinese, and Traditional Chinese. The interface includes keyboard-accessible controls, a larger-text option, spoken English prompts where browser speech synthesis is available, and optional hints. No account is required.
 
