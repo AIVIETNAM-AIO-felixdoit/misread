@@ -93,6 +93,7 @@ export function saveTransfer(input: {
     ...input.lesson.transfer.explanation,
     es: extra.es.transferExplanation,
     zh: extra.zh.transferExplanation,
+    "zh-Hant": extra["zh-Hant"].transferExplanation,
   };
   const db = getDatabase();
   db.exec("BEGIN IMMEDIATE");

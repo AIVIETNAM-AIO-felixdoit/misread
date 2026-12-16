@@ -23,6 +23,7 @@ export function gradeAssessment(
   attemptId: string,
 ): Assessment {
   const { es, zh } = lessonTranslations[lesson.id];
+  const hant = lessonTranslations[lesson.id]["zh-Hant"];
   const originalCorrect = answers.answerId === lesson.correctAnswer;
   const meaningCorrect = answers.meaningId === lesson.correctMeaning;
   const mathCorrect = answers.mathId === lesson.correctMath;
@@ -38,27 +39,38 @@ export function gradeAssessment(
     explanation: {
       simpleEnglish: lesson.simpleEnglish,
       vietnamese: lesson.vietnamese,
-      translations: { es: es.explanation, zh: zh.explanation },
+      translations: {
+        es: es.explanation,
+        zh: zh.explanation,
+        "zh-Hant": hant.explanation,
+      },
       contrast: {
         ...lesson.contrast,
         this: {
           ...lesson.contrast.this,
           es: es.contrastThis,
           zh: zh.contrastThis,
+          "zh-Hant": hant.contrastThis,
         },
         other: {
           ...lesson.contrast.other,
           es: es.contrastOther,
           zh: zh.contrastOther,
+          "zh-Hant": hant.contrastOther,
         },
       },
       diagram: {
         ...lesson.diagram,
-        translations: { es: es.diagramValues, zh: zh.diagramValues },
+        translations: {
+          es: es.diagramValues,
+          zh: zh.diagramValues,
+          "zh-Hant": hant.diagramValues,
+        },
         caption: {
           ...lesson.diagram.caption,
           es: es.diagramCaption,
           zh: zh.diagramCaption,
+          "zh-Hant": hant.diagramCaption,
         },
       },
     },

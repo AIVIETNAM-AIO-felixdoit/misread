@@ -1,5 +1,5 @@
-export type Language = "en" | "vi" | "es" | "zh";
-export type ExtraLanguage = "es" | "zh";
+export type Language = "en" | "vi" | "es" | "zh" | "zh-Hant";
+export type ExtraLanguage = "es" | "zh" | "zh-Hant";
 export type Choice = { id: string; text: string };
 export type Localized = Record<"en" | "vi", string> &
   Partial<Record<ExtraLanguage, string>>;

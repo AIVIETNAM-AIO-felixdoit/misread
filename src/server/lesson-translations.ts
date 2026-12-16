@@ -1,4 +1,5 @@
 import type { Choice, ExtraLanguage } from "../lib/lesson-types";
+import { zhHantLessons } from "./zh-hant-lessons.ts";
 
 type LessonTranslation = {
   title: string;
@@ -16,9 +17,9 @@ type LessonTranslation = {
   transferExplanation: string;
 };
 
-export const lessonTranslations: Record<
+export const baseLessonTranslations: Record<
   string,
-  Record<ExtraLanguage, LessonTranslation>
+  Record<"es" | "zh", LessonTranslation>
 > = {
   "raised-by": {
     es: {
@@ -341,3 +342,16 @@ export const lessonTranslations: Record<
     },
   },
 };
+
+export const lessonTranslations: Record<
+  string,
+  Record<ExtraLanguage, LessonTranslation>
+> = Object.fromEntries(
+  Object.entries(baseLessonTranslations).map(([id, translations]) => [
+    id,
+    {
+      ...translations,
+      "zh-Hant": (zhHantLessons as Record<string, LessonTranslation>)[id],
+    },
+  ]),
+);

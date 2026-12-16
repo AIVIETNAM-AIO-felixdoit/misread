@@ -6,6 +6,7 @@ import { extraFeedback, extraUi } from "@/lib/extra-ui";
 import type {
   Assessment,
   Choice,
+  ExtraLanguage,
   Language,
   Localized,
   PublicLesson,
@@ -267,12 +268,16 @@ function localized(value: Localized | undefined, language: Language): string {
   return value?.[language] ?? value?.en ?? "";
 }
 
+function isExtraLanguage(language: Language): language is ExtraLanguage {
+  return language === "es" || language === "zh" || language === "zh-Hant";
+}
+
 let languageFallback: Language = "en";
 
 function savedLanguage(): Language {
   try {
     const saved = localStorage.getItem("misread-language");
-    if (saved === "vi" || saved === "es" || saved === "zh") return saved;
+    if (saved === "vi" || saved === "es" || saved === "zh" || saved === "zh-Hant") return saved;
   } catch {}
   return languageFallback;
 }
@@ -456,12 +461,12 @@ export default function Home() {
   const t = ui[language];
   const lesson = lessons[lessonIndex];
   const answerChoices = lesson
-    ? language === "es" || language === "zh"
+    ? isExtraLanguage(language)
       ? lesson.answersByLanguage[language]
       : lesson.answers
     : [];
   const transferChoices = lesson
-    ? language === "es" || language === "zh"
+    ? isExtraLanguage(language)
       ? lesson.transfer.answersByLanguage[language]
       : lesson.transfer.answers
     : [];
@@ -626,6 +631,7 @@ export default function Home() {
                 <option value="vi">Tiếng Việt</option>
                 <option value="es">Español</option>
                 <option value="zh">简体中文</option>
+                <option value="zh-Hant">繁體中文</option>
               </select>
             </label>
           </div>
@@ -921,7 +927,7 @@ export default function Home() {
                     <div>
                       <span className="block-kicker">{t.vietnamese}</span>
                       <p lang={language === "en" ? "vi" : language}>
-                        {language === "es" || language === "zh"
+                        {isExtraLanguage(language)
                           ? explanation?.translations?.[language]
                           : explanation?.vietnamese}
                       </p>
@@ -943,7 +949,7 @@ export default function Home() {
                   <div className="diagram">
                     <span className="block-kicker">{t.diagram}</span>
                     <div className="diagram-values">
-                      {(language === "es" || language === "zh"
+                      {(isExtraLanguage(language)
                         ? explanation?.diagram.translations?.[language]
                         : explanation?.diagram.values
                       )?.map((item, i, values) => (
@@ -999,7 +1005,7 @@ export default function Home() {
                       <div>
                         <span className="block-kicker">{t.vietnamese}</span>
                         <p lang={language === "en" ? "vi" : language}>
-                          {language === "es" || language === "zh"
+                          {isExtraLanguage(language)
                             ? lesson.transfer.support.translations?.[language]
                             : lesson.transfer.support.vietnamese}
                         </p>

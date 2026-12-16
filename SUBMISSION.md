@@ -14,7 +14,7 @@ In a word problem, “raised **by** $5” and “raised **to** $5” describe di
 
 ## What we built
 
-Misread is a responsive web app with eight short lessons covering phrases such as `raised by`, `twice as many`, `at least`, `each`, `shared equally`, `more than`, `fewer than`, and `per hour`. Each lesson has an original English question, a meaning check, a calculation check, multilingual and visual feedback, and a transfer question with optional simple English, support-language, and visual hints. The support language can be English, Vietnamese, Spanish, or Simplified Chinese. It supports keyboard navigation, larger explanatory text, optional spoken English questions, and anonymous progress stored by a small backend.
+Misread is a responsive web app with eight short lessons covering phrases such as `raised by`, `twice as many`, `at least`, `each`, `shared equally`, `more than`, `fewer than`, and `per hour`. Each lesson has an original English question, a meaning check, a calculation check, multilingual and visual feedback, and a transfer question with optional simple English, support-language, and visual hints. The support language can be English, Vietnamese, Spanish, Simplified Chinese, or Traditional Chinese. It supports keyboard navigation, larger explanatory text, optional spoken English questions, and anonymous progress stored by a small backend.
 
 The lesson engine is deliberately curated and deterministic. It does not claim to diagnose a student's ability with certainty. A future version could evaluate the feedback with students and teachers.
 
@@ -26,7 +26,7 @@ The lesson engine is deliberately curated and deterministic. It does not claim t
 | 0:25–1:10 | Pick `$5`, choose the “change until $5” meaning, then solve `3 + 5 = 8` | “The first answer alone is ambiguous. Two checks reveal that the calculation works, while the phrase may have been misread.” |
 | 1:10–1:55 | Feedback screen, language cards and diagram                             | “Misread explains the phrase in simple English and the selected support language, then shows the price change visually.”     |
 | 1:55–2:25 | Transfer question; answer `$10`                                         | “A fresh question checks whether the learner can use the phrase again.”                                                      |
-| 2:25–2:50 | Switch to Spanish and Chinese, enlarge text, show mobile layout         | “The interface supports different language and reading needs.”                                                               |
+| 2:25–2:50 | Switch between Simplified and Traditional Chinese, enlarge text         | “The interface supports different language and reading needs.”                                                               |
 | 2:50–3:00 | Show other lesson titles                                                | “The same learning flow covers multiple kinds of mathematical English.”                                                      |
 
 ## Submission checklist

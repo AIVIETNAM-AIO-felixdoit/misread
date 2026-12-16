@@ -3,6 +3,7 @@ import test from "node:test";
 import { diagnose } from "./diagnosis.ts";
 import { lessons, publicLesson } from "../server/lessons.ts";
 import { lessonTranslations } from "../server/lesson-translations.ts";
+import { extraUi, extraFeedback } from "./extra-ui.ts";
 import { gradeAssessment, validAnswers } from "../server/grading.ts";
 import { randomUUID } from "node:crypto";
 
@@ -60,10 +61,11 @@ test("public lessons do not reveal grading keys", () => {
     assert.equal(publicData.transfer.support.vietnamese, lesson.transfer.support.vietnamese);
     assert.ok(publicData.transfer.support.translations.es);
     assert.ok(publicData.transfer.support.translations.zh);
+    assert.ok(publicData.transfer.support.translations["zh-Hant"]);
   }
 });
 
-test("the curated catalog is complete in four support languages", () => {
+test("the curated catalog is complete in five support languages", () => {
   assert.ok(lessons.length >= 8);
   assert.equal(
     new Set(lessons.map((lesson) => lesson.id)).size,
@@ -92,7 +94,7 @@ test("the curated catalog is complete in four support languages", () => {
       assert.ok(lesson.diagram.caption[language].trim());
       assert.ok(lesson.transfer.explanation[language].trim());
     }
-    for (const language of ["es", "zh"]) {
+    for (const language of ["es", "zh", "zh-Hant"]) {
       const translation = lessonTranslations[lesson.id]?.[language];
       assert.ok(translation, `${lesson.id} needs ${language}`);
       assert.deepEqual(
@@ -119,6 +121,9 @@ test("the curated catalog is complete in four support languages", () => {
       assert.ok(translation.meanings.every((choice) => choice.text.trim()));
     }
   }
+  assert.equal(extraUi["zh-Hant"].libraryTitle, "探索關鍵詞課程。");
+  assert.ok(extraFeedback.language["zh-Hant"].body.includes("片語"));
+  assert.equal(lessonTranslations["raised-by"]["zh-Hant"].title, "價格變化");
 });
 
 test("server grading distinguishes all outcomes", () => {
@@ -143,6 +148,7 @@ test("server grading distinguishes all outcomes", () => {
   const translated = gradeAssessment(lesson, scenarios[0][0], randomUUID());
   assert.ok(translated.explanation.translations.es);
   assert.ok(translated.explanation.translations.zh);
+  assert.ok(translated.explanation.translations["zh-Hant"]);
   assert.ok(translated.explanation.contrast.this.es);
   assert.deepEqual(
     translated.explanation.diagram.translations.zh,
@@ -189,6 +195,7 @@ test("anonymous progress is saved only for the matching learner", async () => {
   assert.equal(result.mastered, true);
   assert.ok(result.explanation.es);
   assert.ok(result.explanation.zh);
+  assert.ok(result.explanation["zh-Hant"]);
   assert.deepEqual(completedLessons(learnerId), [lesson.id]);
   assert.deepEqual(masteredLessons(learnerId), [lesson.id]);
   assert.deepEqual(completedLessons(otherLearner), []);

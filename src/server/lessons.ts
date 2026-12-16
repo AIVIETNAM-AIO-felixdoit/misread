@@ -3,9 +3,10 @@ import { lessonTranslations } from "./lesson-translations.ts";
 
 export function publicLesson(lesson: Lesson): PublicLesson {
   const { es, zh } = lessonTranslations[lesson.id];
+  const hant = lessonTranslations[lesson.id]["zh-Hant"];
   return {
     id: lesson.id,
-    title: { ...lesson.title, es: es.title, zh: zh.title },
+    title: { ...lesson.title, es: es.title, zh: zh.title, "zh-Hant": hant.title },
     prompt: lesson.prompt,
     keyword: lesson.keyword,
     answers: lesson.answers,
@@ -18,14 +19,29 @@ export function publicLesson(lesson: Lesson): PublicLesson {
         ...choice,
         text: zh.answerLabels[i],
       })),
+      "zh-Hant": lesson.answers.map((choice, i) => ({
+        ...choice,
+        text: hant.answerLabels[i],
+      })),
     },
     meaningPrompt: {
       ...lesson.meaningPrompt,
       es: es.meaningPrompt,
       zh: zh.meaningPrompt,
+      "zh-Hant": hant.meaningPrompt,
     },
-    meanings: { ...lesson.meanings, es: es.meanings, zh: zh.meanings },
-    mathPrompt: { ...lesson.mathPrompt, es: es.mathPrompt, zh: zh.mathPrompt },
+    meanings: {
+      ...lesson.meanings,
+      es: es.meanings,
+      zh: zh.meanings,
+      "zh-Hant": hant.meanings,
+    },
+    mathPrompt: {
+      ...lesson.mathPrompt,
+      es: es.mathPrompt,
+      zh: zh.mathPrompt,
+      "zh-Hant": hant.mathPrompt,
+    },
     mathAnswers: lesson.mathAnswers,
     transfer: {
       prompt: lesson.transfer.prompt,
@@ -39,10 +55,18 @@ export function publicLesson(lesson: Lesson): PublicLesson {
           ...choice,
           text: zh.transferAnswerLabels[i],
         })),
+        "zh-Hant": lesson.transfer.answers.map((choice, i) => ({
+          ...choice,
+          text: hant.transferAnswerLabels[i],
+        })),
       },
       support: {
         ...lesson.transfer.support,
-        translations: { es: es.transferSupport, zh: zh.transferSupport },
+        translations: {
+          es: es.transferSupport,
+          zh: zh.transferSupport,
+          "zh-Hant": hant.transferSupport,
+        },
       },
     },
   };

@@ -1,3 +1,5 @@
+import { zhHantUi, zhHantFeedback } from "./zh-hant.ts";
+
 export const extraUi = {
   es: {
     tagline: "MATEMÁTICAS × IDIOMA, MÁS CLARO",
@@ -159,27 +161,33 @@ export const extraUi = {
     progressLabel: "课程进度",
     homeLabel: "Misread 首页",
   },
+  "zh-Hant": zhHantUi,
 } as const;
 
 export const extraFeedback = {
   correct: {
     es: { title: "Has leído bien.", body: "Tu respuesta coincide con la frase inglesa. Compruébalo con un ejemplo nuevo.", practice: "Observa la expresión resaltada y úsala en la siguiente pregunta." },
     zh: { title: "你读懂了。", body: "你的答案符合英文句子的意思。再用新题巩固一下。", practice: "留意标出的词组，并在下一题中使用。" },
+    "zh-Hant": zhHantFeedback.correct,
   },
   language: {
     es: { title: "La expresión puede ser el obstáculo.", body: "Resolviste bien el cálculo, pero interpretaste la frase de otra manera. Es una pista, no un diagnóstico definitivo.", practice: "Compara la expresión resaltada con la parecida que aparece abajo." },
     zh: { title: "可能是词句造成了困难。", body: "你的计算正确，但对英文词组的理解不同。这只是提示，并非确定的诊断。", practice: "比较标出的词组和下方相似的表达。" },
+    "zh-Hant": zhHantFeedback.language,
   },
   math: {
     es: { title: "Quizá debas practicar el cálculo.", body: "Entendiste la expresión, pero conviene revisar la operación.", practice: "Sigue los pasos del diagrama y resuelve el problema nuevo." },
     zh: { title: "计算步骤可能需要练习。", body: "你理解了词组，但计算检查题还需要再看一遍。", practice: "跟着图示步骤，再做新题。" },
+    "zh-Hant": zhHantFeedback.math,
   },
   both: {
     es: { title: "Repasemos las dos partes.", body: "Las dos preguntas de comprobación resultaron difíciles. No podemos atribuir el error a una sola causa.", practice: "Primero compara las expresiones y luego mira el diagrama." },
     zh: { title: "两部分都再练习一下。", body: "两道检查题都有困难，暂时无法确定只有一个原因。", practice: "先比较词组，再看图示。" },
+    "zh-Hant": zhHantFeedback.both,
   },
   uncertain: {
     es: { title: "Quizá fue un descuido.", body: "Respondiste bien a las dos comprobaciones; el primer error no indica claramente una dificultad de idioma o cálculo.", practice: "Lee de nuevo la frase original y prueba el ejemplo nuevo." },
     zh: { title: "可能只是一次疏忽。", body: "两道检查题都答对了，所以第一次错误无法明确归因于语言或数学。", practice: "再读一遍原题，然后尝试新例子。" },
+    "zh-Hant": zhHantFeedback.uncertain,
   },
 } as const;
