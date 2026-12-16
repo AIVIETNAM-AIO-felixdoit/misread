@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import type { Assessment, TransferFeedback } from "../lib/lesson-types";
 import type { Lesson } from "../lib/lesson-types";
+import { lessonTranslations } from "./lesson-translations.ts";
 
 let database: DatabaseSync | undefined;
 
@@ -87,6 +88,12 @@ export function saveTransfer(input: {
   lesson: Lesson;
   choiceId: string;
 }): TransferFeedback | null {
+  const extra = lessonTranslations[input.lesson.id];
+  const explanation = {
+    ...input.lesson.transfer.explanation,
+    es: extra.es.transferExplanation,
+    zh: extra.zh.transferExplanation,
+  };
   const db = getDatabase();
   db.exec("BEGIN IMMEDIATE");
   try {
@@ -111,7 +118,7 @@ export function saveTransfer(input: {
         completed: true,
         mastered: Boolean(row.mastered),
         correctAnswerId: input.lesson.transfer.correct,
-        explanation: input.lesson.transfer.explanation,
+        explanation,
       };
     }
     const correct = input.choiceId === input.lesson.transfer.correct;
@@ -133,7 +140,7 @@ export function saveTransfer(input: {
       ...(completed
         ? {
             correctAnswerId: input.lesson.transfer.correct,
-            explanation: input.lesson.transfer.explanation,
+            explanation,
           }
         : {}),
     };

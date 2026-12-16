@@ -122,17 +122,22 @@ mark {
   border-color: var(--purple);
   color: white;
 }
-.language-button {
-  min-width: 70px;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 11px;
+.language-picker select {
+  height: 39px;
+  max-width: 140px;
+  padding: 0 10px;
+  border: 1px solid #dedbe5;
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
 }
-.language-button span {
-  font-size: 1rem;
-  color: var(--muted);
-  margin-top: -4px;
+.language-picker select:focus-visible {
+  outline: 3px solid #39229f;
+  outline-offset: 4px;
 }
 .hero {
   min-height: 610px;

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { diagnose } from "./diagnosis.ts";
 import { lessons, publicLesson } from "../server/lessons.ts";
+import { lessonTranslations } from "../server/lesson-translations.ts";
 import { gradeAssessment, validAnswers } from "../server/grading.ts";
 import { randomUUID } from "node:crypto";
 
@@ -56,11 +57,13 @@ test("public lessons do not reveal grading keys", () => {
     assert.equal("diagram" in publicData, false);
     assert.equal("correct" in publicData.transfer, false);
     assert.equal("explanation" in publicData.transfer, false);
-    assert.deepEqual(publicData.transfer.support, lesson.transfer.support);
+    assert.equal(publicData.transfer.support.vietnamese, lesson.transfer.support.vietnamese);
+    assert.ok(publicData.transfer.support.translations.es);
+    assert.ok(publicData.transfer.support.translations.zh);
   }
 });
 
-test("the curated catalog is complete and bilingual", () => {
+test("the curated catalog is complete in four support languages", () => {
   assert.ok(lessons.length >= 8);
   assert.equal(
     new Set(lessons.map((lesson) => lesson.id)).size,
@@ -89,6 +92,32 @@ test("the curated catalog is complete and bilingual", () => {
       assert.ok(lesson.diagram.caption[language].trim());
       assert.ok(lesson.transfer.explanation[language].trim());
     }
+    for (const language of ["es", "zh"]) {
+      const translation = lessonTranslations[lesson.id]?.[language];
+      assert.ok(translation, `${lesson.id} needs ${language}`);
+      assert.deepEqual(
+        translation.meanings.map((choice) => choice.id),
+        lesson.meanings.en.map((choice) => choice.id),
+      );
+      assert.equal(translation.answerLabels.length, lesson.answers.length);
+      assert.equal(translation.transferAnswerLabels.length, lesson.transfer.answers.length);
+      assert.equal(translation.diagramValues.length, lesson.diagram.values.length);
+      assert.ok(translation.answerLabels.every((label) => label.trim()));
+      assert.ok(translation.transferAnswerLabels.every((label) => label.trim()));
+      assert.ok(translation.diagramValues.every((label) => label.trim()));
+      assert.deepEqual(
+        publicLesson(lesson).answersByLanguage[language].map((choice) => choice.id),
+        lesson.answers.map((choice) => choice.id),
+      );
+      for (const key of [
+        "title", "meaningPrompt", "mathPrompt", "explanation",
+        "contrastThis", "contrastOther", "diagramCaption",
+        "transferSupport", "transferExplanation",
+      ]) {
+        assert.ok(translation[key].trim(), `${lesson.id} ${language} ${key}`);
+      }
+      assert.ok(translation.meanings.every((choice) => choice.text.trim()));
+    }
   }
 });
 
@@ -111,6 +140,14 @@ test("server grading distinguishes all outcomes", () => {
       expected,
     );
   }
+  const translated = gradeAssessment(lesson, scenarios[0][0], randomUUID());
+  assert.ok(translated.explanation.translations.es);
+  assert.ok(translated.explanation.translations.zh);
+  assert.ok(translated.explanation.contrast.this.es);
+  assert.deepEqual(
+    translated.explanation.diagram.translations.zh,
+    lessonTranslations[lesson.id].zh.diagramValues,
+  );
 });
 
 test("anonymous progress is saved only for the matching learner", async () => {
@@ -150,6 +187,8 @@ test("anonymous progress is saved only for the matching learner", async () => {
   });
   assert.equal(result.completed, true);
   assert.equal(result.mastered, true);
+  assert.ok(result.explanation.es);
+  assert.ok(result.explanation.zh);
   assert.deepEqual(completedLessons(learnerId), [lesson.id]);
   assert.deepEqual(masteredLessons(learnerId), [lesson.id]);
   assert.deepEqual(completedLessons(otherLearner), []);

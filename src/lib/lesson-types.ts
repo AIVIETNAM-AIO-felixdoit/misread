@@ -1,6 +1,8 @@
-export type Language = "en" | "vi";
+export type Language = "en" | "vi" | "es" | "zh";
+export type ExtraLanguage = "es" | "zh";
 export type Choice = { id: string; text: string };
-export type Localized = Record<Language, string>;
+export type Localized = Record<"en" | "vi", string> &
+  Partial<Record<ExtraLanguage, string>>;
 
 export type Lesson = {
   id: string;
@@ -10,7 +12,8 @@ export type Lesson = {
   answers: Choice[];
   correctAnswer: string;
   meaningPrompt: Localized;
-  meanings: Record<Language, Choice[]>;
+  meanings: Record<"en" | "vi", Choice[]> &
+    Partial<Record<ExtraLanguage, Choice[]>>;
   correctMeaning: string;
   mathPrompt: Localized;
   mathAnswers: Choice[];
@@ -18,7 +21,12 @@ export type Lesson = {
   simpleEnglish: string;
   vietnamese: string;
   contrast: { term: string; this: Localized; other: Localized };
-  diagram: { values: string[]; emphasisIndex: number; caption: Localized };
+  diagram: {
+    values: string[];
+    emphasisIndex: number;
+    caption: Localized;
+    translations?: Partial<Record<ExtraLanguage, string[]>>;
+  };
   transfer: {
     prompt: string;
     answers: Choice[];
@@ -26,6 +34,7 @@ export type Lesson = {
       simpleEnglish: string;
       vietnamese: string;
       diagram: string[];
+      translations?: Partial<Record<ExtraLanguage, string>>;
     };
     correct: string;
     explanation: Localized;
@@ -43,7 +52,10 @@ export type PublicLesson = Omit<
   | "diagram"
   | "transfer"
 > & {
-  transfer: Omit<Lesson["transfer"], "correct" | "explanation">;
+  answersByLanguage: Record<ExtraLanguage, Choice[]>;
+  transfer: Omit<Lesson["transfer"], "correct" | "explanation"> & {
+    answersByLanguage: Record<ExtraLanguage, Choice[]>;
+  };
 };
 
 export type Assessment = {
@@ -56,7 +68,7 @@ export type Assessment = {
   explanation: Pick<
     Lesson,
     "simpleEnglish" | "vietnamese" | "contrast" | "diagram"
-  >;
+  > & { translations?: Partial<Record<ExtraLanguage, string>> };
 };
 
 export type TransferFeedback = {

@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Misread — Learn the question before solving it",
   description:
-    "A bilingual math word-problem tutor that checks the meaning and the math before suggesting what to practice.",
+    "A multilingual math word-problem tutor that checks meaning and calculation before suggesting what to practice.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

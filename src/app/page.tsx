@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Diagnosis } from "@/lib/diagnosis";
+import { extraFeedback, extraUi } from "@/lib/extra-ui";
 import type {
   Assessment,
   Choice,
   Language,
+  Localized,
   PublicLesson,
   TransferFeedback,
 } from "@/lib/lesson-types";
@@ -91,6 +93,17 @@ const ui = {
     loadError: "Lessons could not load. Please reload the page.",
     saveError: "Your answer could not be saved. Please try again.",
     checking: "Checking...",
+    languageLabel: "Support language",
+    largeText: "Toggle larger text",
+    how1Body: "Start with a short English problem.",
+    how2Body: "Two small checks find the snag.",
+    how3Body: "Understand the word, then use it.",
+    heroCardLabel: "A little word, a big difference",
+    heroPill: "Oh, I get it now!",
+    journey: "THE JOURNEY",
+    wordLibrary: "WORD LIBRARY",
+    progressLabel: "Lesson progress",
+    homeLabel: "Misread home",
   },
   vi: {
     tagline: "HỌC TOÁN TIẾNG ANH DỄ HIỂU HƠN",
@@ -163,7 +176,19 @@ const ui = {
     loadError: "Không tải được bài học. Hãy tải lại trang.",
     saveError: "Chưa lưu được câu trả lời. Hãy thử lại.",
     checking: "Đang kiểm tra...",
+    languageLabel: "Ngôn ngữ hỗ trợ",
+    largeText: "Bật tắt chữ lớn",
+    how1Body: "Bắt đầu với một đề toán tiếng Anh ngắn.",
+    how2Body: "Hai câu hỏi nhỏ giúp tìm chỗ vướng.",
+    how3Body: "Hiểu từ khóa rồi dùng ngay trong bài mới.",
+    heroCardLabel: "Một từ nhỏ, khác biệt lớn",
+    heroPill: "À, mình hiểu rồi!",
+    journey: "HÀNH TRÌNH",
+    wordLibrary: "THƯ VIỆN TỪ",
+    progressLabel: "Tiến độ bài học",
+    homeLabel: "Trang chủ Misread",
   },
+  ...extraUi,
 } as const;
 
 const feedback: Record<
@@ -182,6 +207,7 @@ const feedback: Record<
       body: "Đáp án của bạn khớp với câu tiếng Anh. Hãy thử thêm một ví dụ để nhớ lâu hơn.",
       practice: "Chú ý cụm từ được đánh dấu và áp dụng ở câu tiếp theo.",
     },
+    ...extraFeedback.correct,
   },
   language: {
     en: {
@@ -194,6 +220,7 @@ const feedback: Record<
       body: "Bạn làm đúng phép tính nhưng hiểu cụm tiếng Anh theo nghĩa khác. Đây là gợi ý, chưa phải kết luận chắc chắn.",
       practice: "So sánh cụm được đánh dấu với cụm gần giống bên dưới.",
     },
+    ...extraFeedback.language,
   },
   math: {
     en: {
@@ -206,6 +233,7 @@ const feedback: Record<
       body: "Bạn hiểu đúng cụm từ nhưng chưa làm đúng câu kiểm tra phép tính.",
       practice: "Xem các bước bằng sơ đồ rồi giải bài mới.",
     },
+    ...extraFeedback.math,
   },
   both: {
     en: {
@@ -218,6 +246,7 @@ const feedback: Record<
       body: "Cả hai câu kiểm tra đều gây khó khăn. Chưa thể quy lỗi cho một nguyên nhân duy nhất.",
       practice: "Trước tiên so sánh cụm từ, sau đó xem sơ đồ.",
     },
+    ...extraFeedback.both,
   },
   uncertain: {
     en: {
@@ -230,8 +259,32 @@ const feedback: Record<
       body: "Bạn làm đúng cả hai câu kiểm tra, nên lỗi đầu tiên chưa cho thấy rõ vướng mắc ở ngôn ngữ hay toán.",
       practice: "Đọc lại đề gốc và thử ví dụ mới.",
     },
+    ...extraFeedback.uncertain,
   },
 };
+
+function localized(value: Localized | undefined, language: Language): string {
+  return value?.[language] ?? value?.en ?? "";
+}
+
+let languageFallback: Language = "en";
+
+function savedLanguage(): Language {
+  try {
+    const saved = localStorage.getItem("misread-language");
+    if (saved === "vi" || saved === "es" || saved === "zh") return saved;
+  } catch {}
+  return languageFallback;
+}
+
+function subscribeLanguage(update: () => void): () => void {
+  window.addEventListener("storage", update);
+  window.addEventListener("misread-language", update);
+  return () => {
+    window.removeEventListener("storage", update);
+    window.removeEventListener("misread-language", update);
+  };
+}
 
 function Arrow({ left = false }: { left?: boolean }) {
   return (
@@ -331,7 +384,11 @@ export default function Home() {
       return crypto.randomUUID();
     }
   });
-  const [language, setLanguage] = useState<Language>("en");
+  const language = useSyncExternalStore<Language>(
+    subscribeLanguage,
+    savedLanguage,
+    () => "en",
+  );
   const [large, setLarge] = useState(false);
   const [started, setStarted] = useState(false);
   const [lessonIndex, setLessonIndex] = useState(0);
@@ -349,6 +406,14 @@ export default function Home() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<"" | "load" | "save">("");
   const [audioMessage, setAudioMessage] = useState("");
+
+  function chooseLanguage(next: Language) {
+    languageFallback = next;
+    try {
+      localStorage.setItem("misread-language", next);
+    } catch {}
+    window.dispatchEvent(new Event("misread-language"));
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -390,6 +455,16 @@ export default function Home() {
 
   const t = ui[language];
   const lesson = lessons[lessonIndex];
+  const answerChoices = lesson
+    ? language === "es" || language === "zh"
+      ? lesson.answersByLanguage[language]
+      : lesson.answers
+    : [];
+  const transferChoices = lesson
+    ? language === "es" || language === "zh"
+      ? lesson.transfer.answersByLanguage[language]
+      : lesson.transfer.answers
+    : [];
   const firstCorrect = grade?.originalCorrect ?? false;
   const diagnosis = grade?.diagnosis ?? "uncertain";
   const assessment = feedback[diagnosis][language];
@@ -521,7 +596,7 @@ export default function Home() {
               setStarted(false);
               if ("speechSynthesis" in window) speechSynthesis.cancel();
             }}
-            aria-label="Misread home"
+            aria-label={t.homeLabel}
           >
             <span className="brand-icon">
               m<i />
@@ -534,26 +609,25 @@ export default function Home() {
             <button
               className="utility-button text-button"
               type="button"
-              aria-label={
-                language === "en" ? "Toggle larger text" : "Bật tắt chữ lớn"
-              }
+              aria-label={t.largeText}
               aria-pressed={large}
               onClick={() => setLarge(!large)}
             >
               A<span>+</span>
             </button>
-            <button
-              className="utility-button language-button"
-              type="button"
-              aria-label={
-                language === "en"
-                  ? "Switch to Vietnamese"
-                  : "Chuyển sang tiếng Anh"
-              }
-              onClick={() => setLanguage(language === "en" ? "vi" : "en")}
-            >
-              {language.toUpperCase()} <span aria-hidden="true">⌄</span>
-            </button>
+            <label className="language-picker">
+              <span className="sr-only">{t.languageLabel}</span>
+              <select
+                value={language}
+                aria-label={t.languageLabel}
+                onChange={(event) => chooseLanguage(event.target.value as Language)}
+              >
+                <option value="en">English</option>
+                <option value="vi">Tiếng Việt</option>
+                <option value="es">Español</option>
+                <option value="zh">简体中文</option>
+              </select>
+            </label>
           </div>
         </header>
 
@@ -598,7 +672,7 @@ export default function Home() {
                 </div>
                 <div className="hero-card">
                   <div className="hero-card-label">
-                    <span /> A little word, a big difference
+                    <span /> {t.heroCardLabel}
                   </div>
                   <div className="hero-equation">
                     <span>$3</span>
@@ -612,13 +686,13 @@ export default function Home() {
                   <div className="hero-stroke" />
                 </div>
                 <div className="floating-pill pill-bottom">
-                  <span>✳</span> Oh, I get it now!
+                  <span>✳</span> {t.heroPill}
                 </div>
               </div>
             </section>
             <section className="how-section" aria-labelledby="how-heading">
               <div className="section-heading">
-                <span className="section-kicker">01 / THE JOURNEY</span>
+                <span className="section-kicker">01 / {t.journey}</span>
                 <h2 id="how-heading">{t.how}</h2>
               </div>
               <div className="how-grid">
@@ -626,31 +700,19 @@ export default function Home() {
                   <span className="how-number">01</span>
                   <div className="how-icon">?</div>
                   <h3>{t.how1}</h3>
-                  <p>
-                    {language === "en"
-                      ? "Start with a short English problem."
-                      : "Bắt đầu với một đề toán tiếng Anh ngắn."}
-                  </p>
+                  <p>{t.how1Body}</p>
                 </div>
                 <div className="how-item">
                   <span className="how-number">02</span>
                   <div className="how-icon yellow">↔</div>
                   <h3>{t.how2}</h3>
-                  <p>
-                    {language === "en"
-                      ? "Two small checks find the snag."
-                      : "Hai câu hỏi nhỏ giúp tìm chỗ vướng."}
-                  </p>
+                  <p>{t.how2Body}</p>
                 </div>
                 <div className="how-item">
                   <span className="how-number">03</span>
                   <div className="how-icon pink">✳</div>
                   <h3>{t.how3}</h3>
-                  <p>
-                    {language === "en"
-                      ? "Understand the word, then use it."
-                      : "Hiểu từ khóa rồi dùng ngay trong bài mới."}
-                  </p>
+                  <p>{t.how3Body}</p>
                 </div>
               </div>
             </section>
@@ -659,7 +721,7 @@ export default function Home() {
               aria-labelledby="library-heading"
             >
               <div className="section-heading">
-                <span className="section-kicker">02 / WORD LIBRARY</span>
+                <span className="section-kicker">02 / {t.wordLibrary}</span>
                 <h2 id="library-heading">{t.libraryTitle}</h2>
                 <p>{t.libraryIntro}</p>
               </div>
@@ -684,7 +746,7 @@ export default function Home() {
                         <span className="library-badge">{t.exploredBadge}</span>
                       ) : null}
                     </span>
-                    <strong>{item.title[language]}</strong>
+                    <strong>{localized(item.title, language)}</strong>
                     <span className="library-keyword">{item.keyword}</span>
                     <span className="library-open">
                       {t.openLesson} <Arrow />
@@ -700,7 +762,7 @@ export default function Home() {
               <span>
                 {t.lesson} {lessonIndex + 1} / {lessons.length}
               </span>
-              <span>{lesson.title[language]}</span>
+              <span>{localized(lesson.title, language)}</span>
             </div>
             <div
               className="progress"
@@ -708,7 +770,7 @@ export default function Home() {
               aria-valuenow={stepNumber}
               aria-valuemin={1}
               aria-valuemax={sequence.length}
-              aria-label="Lesson progress"
+              aria-label={t.progressLabel}
             >
               <span
                 style={{ width: `${(stepNumber / sequence.length) * 100}%` }}
@@ -754,7 +816,7 @@ export default function Home() {
                     {audioMessage && <p role="status">{audioMessage}</p>}
                   </div>
                   <Choices
-                    choices={lesson.answers}
+                    choices={answerChoices}
                     selected={answer}
                     choose={setAnswer}
                     label={t.question}
@@ -768,10 +830,10 @@ export default function Home() {
                     <Prompt lesson={lesson} />
                   </div>
                   <p className="check-prompt">
-                    {lesson.meaningPrompt[language]}
+                    {localized(lesson.meaningPrompt, language)}
                   </p>
                   <Choices
-                    choices={lesson.meanings[language]}
+                    choices={lesson.meanings[language] ?? lesson.meanings.en}
                     selected={meaning}
                     choose={setMeaning}
                     label={t.meaning}
@@ -782,7 +844,7 @@ export default function Home() {
                 <div className="step-content">
                   <div className="math-panel">
                     <span>✳</span>
-                    <p>{lesson.mathPrompt[language]}</p>
+                    <p>{localized(lesson.mathPrompt, language)}</p>
                   </div>
                   <Choices
                     choices={lesson.mathAnswers}
@@ -814,14 +876,14 @@ export default function Home() {
                     <div>
                       <span>{t.yourAnswer}</span>
                       <strong>
-                        {lesson.answers.find((x) => x.id === answer)?.text}
+                        {answerChoices.find((x) => x.id === answer)?.text}
                       </strong>
                     </div>
                     <div>
                       <span>{t.correctAnswer}</span>
                       <strong>
                         {
-                          lesson.answers.find(
+                          answerChoices.find(
                             (x) => x.id === grade?.correctAnswerId,
                           )?.text
                         }
@@ -854,11 +916,15 @@ export default function Home() {
                   <div className="language-grid">
                     <div>
                       <span className="block-kicker">{t.simple}</span>
-                      <p>{explanation?.simpleEnglish}</p>
+                      <p lang="en">{explanation?.simpleEnglish}</p>
                     </div>
                     <div>
                       <span className="block-kicker">{t.vietnamese}</span>
-                      <p lang="vi">{explanation?.vietnamese}</p>
+                      <p lang={language === "en" ? "vi" : language}>
+                        {language === "es" || language === "zh"
+                          ? explanation?.translations?.[language]
+                          : explanation?.vietnamese}
+                      </p>
                     </div>
                   </div>
                   <div className="comparison">
@@ -866,34 +932,37 @@ export default function Home() {
                     <div className="comparison-grid">
                       <div>
                         <strong>{lesson.keyword}</strong>
-                        <p>{explanation?.contrast.this[language]}</p>
+                        <p>{localized(explanation?.contrast.this, language)}</p>
                       </div>
                       <div>
                         <strong>{explanation?.contrast.term}</strong>
-                        <p>{explanation?.contrast.other[language]}</p>
+                        <p>{localized(explanation?.contrast.other, language)}</p>
                       </div>
                     </div>
                   </div>
                   <div className="diagram">
                     <span className="block-kicker">{t.diagram}</span>
                     <div className="diagram-values">
-                      {explanation?.diagram.values.map((item, i) => (
+                      {(language === "es" || language === "zh"
+                        ? explanation?.diagram.translations?.[language]
+                        : explanation?.diagram.values
+                      )?.map((item, i, values) => (
                         <span
                           className={
-                            i === explanation.diagram.emphasisIndex
+                            i === explanation?.diagram.emphasisIndex
                               ? "emphasis"
                               : ""
                           }
                           key={`${item}-${i}`}
                         >
                           {item}
-                          {i < explanation.diagram.values.length - 1 && (
+                          {i < values.length - 1 && (
                             <b aria-hidden="true">→</b>
                           )}
                         </span>
                       ))}
                     </div>
-                    <p>{explanation?.diagram.caption[language]}</p>
+                    <p>{localized(explanation?.diagram.caption, language)}</p>
                   </div>
                   <div className="practice-note">
                     <span>✳</span>
@@ -929,7 +998,11 @@ export default function Home() {
                       </div>
                       <div>
                         <span className="block-kicker">{t.vietnamese}</span>
-                        <p lang="vi">{lesson.transfer.support.vietnamese}</p>
+                        <p lang={language === "en" ? "vi" : language}>
+                          {language === "es" || language === "zh"
+                            ? lesson.transfer.support.translations?.[language]
+                            : lesson.transfer.support.vietnamese}
+                        </p>
                       </div>
                     </div>
                     <div className="diagram">
@@ -947,7 +1020,7 @@ export default function Home() {
                     </div>
                   </details>
                   <Choices
-                    choices={lesson.transfer.answers}
+                    choices={transferChoices}
                     selected={transfer}
                     choose={setTransfer}
                     label={t.transfer}
@@ -969,7 +1042,7 @@ export default function Home() {
                               <strong>
                                 {t.correctAnswer}:{" "}
                                 {
-                                  lesson.transfer.answers.find(
+                                  transferChoices.find(
                                     (choice) =>
                                       choice.id ===
                                       transferFeedback.correctAnswerId,
@@ -977,7 +1050,7 @@ export default function Home() {
                                 }
                               </strong>
                             </p>
-                            <p>{transferFeedback.explanation?.[language]}</p>
+                            <p>{localized(transferFeedback.explanation, language)}</p>
                           </>
                         )}
                       </div>

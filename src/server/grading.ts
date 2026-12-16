@@ -1,5 +1,6 @@
 import { diagnose } from "../lib/diagnosis.ts";
 import type { Assessment, Lesson } from "../lib/lesson-types";
+import { lessonTranslations } from "./lesson-translations.ts";
 
 export type Answers = {
   answerId: string;
@@ -21,6 +22,7 @@ export function gradeAssessment(
   answers: Answers,
   attemptId: string,
 ): Assessment {
+  const { es, zh } = lessonTranslations[lesson.id];
   const originalCorrect = answers.answerId === lesson.correctAnswer;
   const meaningCorrect = answers.meaningId === lesson.correctMeaning;
   const mathCorrect = answers.mathId === lesson.correctMath;
@@ -36,8 +38,29 @@ export function gradeAssessment(
     explanation: {
       simpleEnglish: lesson.simpleEnglish,
       vietnamese: lesson.vietnamese,
-      contrast: lesson.contrast,
-      diagram: lesson.diagram,
+      translations: { es: es.explanation, zh: zh.explanation },
+      contrast: {
+        ...lesson.contrast,
+        this: {
+          ...lesson.contrast.this,
+          es: es.contrastThis,
+          zh: zh.contrastThis,
+        },
+        other: {
+          ...lesson.contrast.other,
+          es: es.contrastOther,
+          zh: zh.contrastOther,
+        },
+      },
+      diagram: {
+        ...lesson.diagram,
+        translations: { es: es.diagramValues, zh: zh.diagramValues },
+        caption: {
+          ...lesson.diagram.caption,
+          es: es.diagramCaption,
+          zh: zh.diagramCaption,
+        },
+      },
     },
   };
 }
