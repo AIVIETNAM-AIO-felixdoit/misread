@@ -141,7 +141,7 @@ export const lessons: Lesson[] = [
       support: {
         simpleEnglish: "A pen starts at $4. The price changes until it is $10. What is the new price?",
         vietnamese: "Bút ban đầu giá $4. Giá được tăng lên thành $10. Giá mới là bao nhiêu?",
-        diagram: ["$4", "→ $10", "?"],
+        diagram: ["$4", "to $10", "?"],
       },
       correct: "10",
       explanation: {
