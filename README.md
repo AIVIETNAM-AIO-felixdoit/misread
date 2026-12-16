@@ -1,6 +1,6 @@
 # Misread
 
-Misread is a short, multilingual lesson for students solving math word problems in English. A wrong answer can come from reading the wording differently, from the calculation, from both, or from a one-off slip. The app asks two small follow-up questions before suggesting what to practice. It then shows a simpler English sentence, an explanation in the selected support language, a visual model, and a new question.
+Misread is a short, multilingual lesson for students solving math word problems in English. A wrong answer can come from reading the wording differently, from the calculation, from both, or from a one-off slip. The app asks two small follow-up questions before suggesting what to practice. It then shows a simpler English sentence, an explanation in the selected support language, a visual model, and a new question that uses a look-alike phrase.
 
 ## Run locally
 
@@ -18,13 +18,13 @@ Open <http://localhost:3000>, or try the [live demo](https://misread.vercel.app)
 1. Start the first lesson. For “raised **by** $5,” choose **$5** to model reading “by” as “to.”
 2. In the meaning check, choose “Change the price until it is $5.” In the math check, choose **8** for `3 + 5`.
 3. The feedback suggests a possible wording mix-up and shows `raised by` beside `raised to`. Switch between the two phrases in the interactive model: starting from $3, **raised by $5** ends at $8, while **raised to $5** ends at $5. It does not claim certainty from one response.
-4. Solve the transfer question. If needed, open its optional simpler English, support-language, and diagram hints. Open the word library for seven more lessons.
+4. Solve the transfer question, which swaps in the look-alike phrase: a pen at $4 is raised **to** $10, so the answer is **$10**. If needed, open its optional simpler English, support-language, and diagram hints. Open the word library for seven more lessons.
 
 Choose English, Vietnamese, Spanish, Simplified Chinese, or Traditional Chinese in the header. The English word problem stays in English so the reading skill is still tested; checks, answer choices, feedback, and hints use the selected support language. The choice is remembered on the device. The A+ button enlarges explanatory text, and the listen button reads English questions aloud when the browser supports speech synthesis. The flow uses native buttons and visible keyboard focus. No learner account is needed.
 
 ## Static app and data
 
-The eight curated lessons live in `src/lib/lessons.ts`, with Spanish and Simplified Chinese support text in `src/lib/lesson-translations.ts`. Traditional Chinese content is generated from the Simplified Chinese source with OpenCC and stored in the repository. After editing Simplified Chinese text, run `npm run generate:hant` and review the generated wording. Lessons and deterministic grading rules are bundled into the static site. No backend, database, account, or external API is needed to run the app. Answer keys are available in the downloaded JavaScript, so this is a learning demo rather than a secure exam system.
+The eight curated lessons live in `src/lib/lessons.ts`, with Spanish and Simplified Chinese support text in `src/lib/lesson-translations.ts`. Traditional Chinese content is generated from the Simplified Chinese source with OpenCC and stored in the repository. After editing Simplified Chinese text, run `npm run generate:hant` and review the generated wording. Lessons and deterministic grading rules are bundled into the static site. Each question shows its choices in a fixed order that does not always put the correct answer first. No backend, database, account, or external API is needed to run the app. Answer keys are available in the downloaded JavaScript, so this is a learning demo rather than a secure exam system.
 
 Explored and mastered lesson IDs are saved in the browser's local storage. Progress survives a reload on the same browser and device, but it does not sync across devices and is lost if browser storage is cleared. The app does not send answers or progress to a server.
 
