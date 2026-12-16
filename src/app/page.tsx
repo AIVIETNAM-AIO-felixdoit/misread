@@ -1,10 +1,820 @@
-export default function Home() {
+"use client";
+
+import { useState } from "react";
+import { diagnose, type Diagnosis } from "@/lib/diagnosis";
+import {
+  lessons,
+  type Choice,
+  type Language,
+  type Lesson,
+} from "@/lib/lessons";
+
+type Step =
+  | "question"
+  | "meaning"
+  | "math"
+  | "result"
+  | "transfer"
+  | "complete";
+
+const ui = {
+  en: {
+    tagline: "MATH × LANGUAGE, MADE CLEAR",
+    heroFirst: "One word can change",
+    heroSecond: "the whole answer.",
+    intro:
+      "Misread helps you find out whether a tricky word or a math step got in the way, then gives you a better way to try again.",
+    begin: "Try a 2-minute lesson",
+    noAccount: "No account needed · Keyboard friendly · Free to explore",
+    how: "A little clarity goes a long way.",
+    how1: "Solve a word problem",
+    how2: "Check meaning and math",
+    how3: "Learn, then try again",
+    lesson: "LESSON",
+    question: "Read the question",
+    questionHint:
+      "Choose the answer you think is right. It is okay to be unsure.",
+    meaning: "What does the sentence mean?",
+    meaningHint: "Choose the math idea that matches the English wording.",
+    math: "Quick math check",
+    mathHint: "Solve this without the tricky wording.",
+    result: "What we noticed",
+    resultHint: "Your two checks help us suggest what to practice.",
+    resultCorrectHint: "The phrase and diagram show why your answer works.",
+    transfer: "Try a new one",
+    transferHint: "Use what you learned on a fresh question.",
+    complete: "Nicely done!",
+    completeHint: "You checked the words, the math, and a new example.",
+    listen: "Listen to the question",
+    back: "Back",
+    continue: "Continue",
+    feedback: "See my feedback",
+    newQuestion: "Try a new question",
+    next: "Next lesson",
+    restart: "Start again",
+    yourAnswer: "Your answer",
+    correctAnswer: "Question answer",
+    meaningCheck: "Meaning check",
+    mathCheck: "Math check",
+    correct: "Got it",
+    needsLook: "Needs a look",
+    simple: "IN SIMPLER ENGLISH",
+    vietnamese: "IN VIETNAMESE",
+    compare: "ONE SMALL WORD, TWO MEANINGS",
+    diagram: "SEE THE MATH",
+    practice: "What to practice",
+    tryAgain: "Not quite. Check the key phrase, then try once more.",
+    reveal: "Here is the answer. You can move on and return later.",
+    yes: "You got it!",
+    soundMissing: "Audio is unavailable in this browser.",
+    learning: "Learn the question before solving it.",
+    explored: "lessons explored",
+    englishProblem: "ENGLISH WORD PROBLEM",
+    originalQuestion: "ORIGINAL QUESTION",
+    learningClue: "YOUR LEARNING CLUE",
+    wordNotice: "THE WORD TO NOTICE",
+    changesAction: "changes the action",
+    newEnglishProblem: "ONE MORE ENGLISH WORD PROBLEM",
+  },
+  vi: {
+    tagline: "HỌC TOÁN TIẾNG ANH DỄ HIỂU HƠN",
+    heroFirst: "Một từ có thể đổi",
+    heroSecond: "cả đáp án.",
+    intro:
+      "Misread giúp bạn xem mình vướng ở cách hiểu câu hay phép tính, rồi hướng dẫn thử lại bằng một bài mới.",
+    begin: "Thử bài học 2 phút",
+    noAccount: "Không cần tài khoản · Dùng được bàn phím · Miễn phí",
+    how: "Hiểu rõ hơn, từng bước một.",
+    how1: "Làm bài toán có lời văn",
+    how2: "Kiểm tra cách hiểu và phép tính",
+    how3: "Học rồi thử lại",
+    lesson: "BÀI",
+    question: "Đọc đề bài",
+    questionHint: "Chọn đáp án bạn nghĩ đúng. Chưa chắc cũng không sao.",
+    meaning: "Câu tiếng Anh có nghĩa gì?",
+    meaningHint: "Chọn ý toán học khớp với câu tiếng Anh.",
+    math: "Kiểm tra phép tính",
+    mathHint: "Giải bài này khi không còn câu chữ dễ nhầm.",
+    result: "Misread nhận thấy gì?",
+    resultHint: "Hai câu kiểm tra giúp gợi ý phần bạn nên ôn.",
+    resultCorrectHint: "Cụm từ và sơ đồ cho thấy vì sao đáp án của bạn đúng.",
+    transfer: "Thử bài mới",
+    transferHint: "Dùng điều vừa học vào một câu hỏi mới.",
+    complete: "Hoàn thành bài học",
+    completeHint: "Bạn đã xem lại câu chữ, phép tính và thử bài mới.",
+    listen: "Nghe đề bài",
+    back: "Quay lại",
+    continue: "Tiếp tục",
+    feedback: "Xem nhận xét",
+    newQuestion: "Thử câu mới",
+    next: "Bài tiếp theo",
+    restart: "Bắt đầu lại",
+    yourAnswer: "Bạn đã chọn",
+    correctAnswer: "Đáp án đề bài",
+    meaningCheck: "Hiểu câu",
+    mathCheck: "Phép tính",
+    correct: "Đã hiểu",
+    needsLook: "Cần xem lại",
+    simple: "TIẾNG ANH ĐƠN GIẢN",
+    vietnamese: "TIẾNG VIỆT",
+    compare: "MỘT TỪ NHỎ, HAI CÁCH HIỂU",
+    diagram: "NHÌN BẰNG SƠ ĐỒ",
+    practice: "Nên ôn phần nào?",
+    tryAgain: "Chưa đúng. Xem lại cụm từ quan trọng rồi thử thêm một lần.",
+    reveal: "Đây là đáp án. Bạn có thể sang bài mới và quay lại sau.",
+    yes: "Đúng rồi!",
+    soundMissing: "Trình duyệt này chưa hỗ trợ đọc thành tiếng.",
+    learning: "Hiểu đề trước khi giải.",
+    explored: "bài đã khám phá",
+    englishProblem: "ĐỀ TOÁN TIẾNG ANH",
+    originalQuestion: "ĐỀ BÀI BAN ĐẦU",
+    learningClue: "GỢI Ý HỌC TẬP",
+    wordNotice: "CỤM TỪ CẦN CHÚ Ý",
+    changesAction: "làm thay đổi phép tính",
+    newEnglishProblem: "THÊM MỘT ĐỀ TOÁN TIẾNG ANH",
+  },
+} as const;
+
+const feedback: Record<
+  Diagnosis,
+  Record<Language, { title: string; body: string; practice: string }>
+> = {
+  correct: {
+    en: {
+      title: "You read it right.",
+      body: "Your answer matches the English sentence. Let's make sure it sticks with a new example.",
+      practice:
+        "Notice the highlighted phrase and use it in the next question.",
+    },
+    vi: {
+      title: "Bạn đã hiểu đúng đề.",
+      body: "Đáp án của bạn khớp với câu tiếng Anh. Hãy thử thêm một ví dụ để nhớ lâu hơn.",
+      practice: "Chú ý cụm từ được đánh dấu và áp dụng ở câu tiếp theo.",
+    },
+  },
+  language: {
+    en: {
+      title: "The wording may be the snag.",
+      body: "You solved the math check, but interpreted the English phrase differently. This suggests a language mix-up, not a proven diagnosis.",
+      practice: "Compare the highlighted phrase with its look-alike below.",
+    },
+    vi: {
+      title: "Có thể bạn vướng ở câu chữ.",
+      body: "Bạn làm đúng phép tính nhưng hiểu cụm tiếng Anh theo nghĩa khác. Đây là gợi ý, chưa phải kết luận chắc chắn.",
+      practice: "So sánh cụm được đánh dấu với cụm gần giống bên dưới.",
+    },
+  },
+  math: {
+    en: {
+      title: "The math step may need practice.",
+      body: "You understood the phrase, but the calculation check needs another look.",
+      practice: "Follow the visual steps below, then solve the new problem.",
+    },
+    vi: {
+      title: "Có thể bạn cần ôn phép tính.",
+      body: "Bạn hiểu đúng cụm từ nhưng chưa làm đúng câu kiểm tra phép tính.",
+      practice: "Xem các bước bằng sơ đồ rồi giải bài mới.",
+    },
+  },
+  both: {
+    en: {
+      title: "Let's work on both steps.",
+      body: "Both check questions were tricky. We cannot pin the mistake on just one cause.",
+      practice: "First compare the phrases, then follow the diagram.",
+    },
+    vi: {
+      title: "Hãy xem lại cả hai bước.",
+      body: "Cả hai câu kiểm tra đều gây khó khăn. Chưa thể quy lỗi cho một nguyên nhân duy nhất.",
+      practice: "Trước tiên so sánh cụm từ, sau đó xem sơ đồ.",
+    },
+  },
+  uncertain: {
+    en: {
+      title: "It may have been a slip.",
+      body: "You answered both checks correctly, so the first mistake does not clearly point to a language or math gap.",
+      practice: "Read the original sentence again and try the new example.",
+    },
+    vi: {
+      title: "Có thể bạn chỉ sơ suất.",
+      body: "Bạn làm đúng cả hai câu kiểm tra, nên lỗi đầu tiên chưa cho thấy rõ vướng mắc ở ngôn ngữ hay toán.",
+      practice: "Đọc lại đề gốc và thử ví dụ mới.",
+    },
+  },
+};
+
+function Arrow({ left = false }: { left?: boolean }) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-4 px-6">
-      <h1 className="text-5xl font-semibold tracking-tight">Misread</h1>
-      <p className="text-xl">
-        You&apos;re not bad at math. You misread one word.
-      </p>
+    <svg
+      className={left ? "arrow left" : "arrow"}
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="none"
+    >
+      <path
+        d="M3 10h13m-5-5 5 5-5 5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+function Speaker() {
+  return (
+    <svg className="speaker" aria-hidden="true" viewBox="0 0 20 20" fill="none">
+      <path
+        d="M3 8v4h3l4 3V5L6 8H3Zm10-1a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function Choices({
+  choices,
+  selected,
+  choose,
+  label,
+}: {
+  choices: Choice[];
+  selected: string | null;
+  choose: (value: string) => void;
+  label: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className="choices">
+      {choices.map((choice, index) => (
+        <button
+          type="button"
+          key={choice.id}
+          onClick={() => choose(choice.id)}
+          aria-pressed={selected === choice.id}
+          className={`choice ${selected === choice.id ? "selected" : ""}`}
+        >
+          <span className="choice-letter">
+            {String.fromCharCode(65 + index)}
+          </span>
+          <span>{choice.text}</span>
+          <span className="choice-radio" aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Prompt({ lesson }: { lesson: Lesson }) {
+  const index = lesson.prompt.indexOf(lesson.keyword);
+  return (
+    <p className="problem-text" lang="en">
+      {lesson.prompt.slice(0, index)}
+      <mark>{lesson.keyword}</mark>
+      {lesson.prompt.slice(index + lesson.keyword.length)}
+    </p>
+  );
+}
+
+export default function Home() {
+  const [language, setLanguage] = useState<Language>("en");
+  const [large, setLarge] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [lessonIndex, setLessonIndex] = useState(0);
+  const [step, setStep] = useState<Step>("question");
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [meaning, setMeaning] = useState<string | null>(null);
+  const [math, setMath] = useState<string | null>(null);
+  const [transfer, setTransfer] = useState<string | null>(null);
+  const [attempts, setAttempts] = useState(0);
+  const [completed, setCompleted] = useState<number[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const value: unknown = JSON.parse(
+        localStorage.getItem("misread-lessons") || "[]",
+      );
+      return Array.isArray(value)
+        ? value.filter(
+            (n): n is number =>
+              Number.isInteger(n) && n >= 0 && n < lessons.length,
+          )
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  const [audioMessage, setAudioMessage] = useState("");
+
+  const t = ui[language];
+  const lesson = lessons[lessonIndex];
+  const firstCorrect = answer === lesson.correctAnswer;
+  const diagnosis: Diagnosis = firstCorrect
+    ? "correct"
+    : diagnose(meaning === lesson.correctMeaning, math === lesson.correctMath);
+  const assessment = feedback[diagnosis][language];
+  const sequence: Step[] = firstCorrect
+    ? ["question", "result", "transfer", "complete"]
+    : ["question", "meaning", "math", "result", "transfer", "complete"];
+  const stepNumber = sequence.indexOf(step) + 1;
+
+  function speak(text: string) {
+    if (!("speechSynthesis" in window)) {
+      setAudioMessage(t.soundMissing);
+      return;
+    }
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    utterance.rate = 0.88;
+    speechSynthesis.speak(utterance);
+    setAudioMessage("");
+  }
+
+  function reset(index: number) {
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    setLessonIndex(index);
+    setStep("question");
+    setAnswer(null);
+    setMeaning(null);
+    setMath(null);
+    setTransfer(null);
+    setAttempts(0);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function advance() {
+    if (step === "question") setStep(firstCorrect ? "result" : "meaning");
+    else if (step === "meaning") setStep("math");
+    else if (step === "math") setStep("result");
+    else if (step === "result") setStep("transfer");
+    else if (step === "transfer") {
+      if (transfer === lesson.transfer.correct || attempts >= 2) {
+        const next = [...new Set([...completed, lessonIndex])];
+        setCompleted(next);
+        try {
+          localStorage.setItem("misread-lessons", JSON.stringify(next));
+        } catch {
+          /* Optional progress storage. */
+        }
+        setStep("complete");
+      } else setAttempts((n) => n + 1);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function back() {
+    if (stepNumber > 1) setStep(sequence[stepNumber - 2]);
+    else setStarted(false);
+  }
+  const canContinue =
+    step === "result" ||
+    (step === "question" && answer !== null) ||
+    (step === "meaning" && meaning !== null) ||
+    (step === "math" && math !== null) ||
+    (step === "transfer" && transfer !== null);
+
+  return (
+    <main lang={language} className={large ? "site large-text" : "site"}>
+      <div className="site-shell">
+        <header className="topbar">
+          <button
+            className="brand"
+            type="button"
+            onClick={() => {
+              setStarted(false);
+              if ("speechSynthesis" in window) speechSynthesis.cancel();
+            }}
+            aria-label="Misread home"
+          >
+            <span className="brand-icon">
+              m<i />
+            </span>
+            <span>
+              misread<span className="brand-dot">.</span>
+            </span>
+          </button>
+          <div className="top-actions">
+            <button
+              className="utility-button text-button"
+              type="button"
+              aria-label={
+                language === "en" ? "Toggle larger text" : "Bật tắt chữ lớn"
+              }
+              aria-pressed={large}
+              onClick={() => setLarge(!large)}
+            >
+              A<span>+</span>
+            </button>
+            <button
+              className="utility-button language-button"
+              type="button"
+              aria-label={
+                language === "en"
+                  ? "Switch to Vietnamese"
+                  : "Chuyển sang tiếng Anh"
+              }
+              onClick={() => setLanguage(language === "en" ? "vi" : "en")}
+            >
+              {language.toUpperCase()} <span aria-hidden="true">⌄</span>
+            </button>
+          </div>
+        </header>
+
+        {!started ? (
+          <>
+            <section className="hero">
+              <div className="hero-copy">
+                <div className="eyebrow">
+                  <span>✳</span>
+                  {t.tagline}
+                </div>
+                <h1>
+                  {t.heroFirst}
+                  <br />
+                  <em>{t.heroSecond}</em>
+                </h1>
+                <p className="hero-description">{t.intro}</p>
+                <button
+                  className="primary-button hero-button"
+                  type="button"
+                  onClick={() => {
+                    reset(0);
+                    setStarted(true);
+                  }}
+                >
+                  {t.begin}
+                  <Arrow />
+                </button>
+                <p className="micro-copy">{t.noAccount}</p>
+              </div>
+              <div className="hero-art" aria-hidden="true">
+                <span className="art-star art-star-one">✳</span>
+                <span className="art-star art-star-two">✳</span>
+                <div className="floating-pill pill-top">
+                  MATH <span>×</span> ENGLISH
+                </div>
+                <div className="hero-card">
+                  <div className="hero-card-label">
+                    <span /> A little word, a big difference
+                  </div>
+                  <div className="hero-equation">
+                    <span>$3</span>
+                    <span className="muted">+ $5</span>
+                    <span className="muted">=</span>
+                    <strong>$8</strong>
+                  </div>
+                  <div className="hero-sentence">
+                    raised <b>by</b> $5 <span>vs</span> raised <b>to</b> $5
+                  </div>
+                  <div className="hero-stroke" />
+                </div>
+                <div className="floating-pill pill-bottom">
+                  <span>✳</span> Oh, I get it now!
+                </div>
+              </div>
+            </section>
+            <section className="how-section" aria-labelledby="how-heading">
+              <div className="section-heading">
+                <span className="section-kicker">01 / THE JOURNEY</span>
+                <h2 id="how-heading">{t.how}</h2>
+              </div>
+              <div className="how-grid">
+                <div className="how-item">
+                  <span className="how-number">01</span>
+                  <div className="how-icon">?</div>
+                  <h3>{t.how1}</h3>
+                  <p>
+                    {language === "en"
+                      ? "Start with a short English problem."
+                      : "Bắt đầu với một đề toán tiếng Anh ngắn."}
+                  </p>
+                </div>
+                <div className="how-item">
+                  <span className="how-number">02</span>
+                  <div className="how-icon yellow">↔</div>
+                  <h3>{t.how2}</h3>
+                  <p>
+                    {language === "en"
+                      ? "Two small checks find the snag."
+                      : "Hai câu hỏi nhỏ giúp tìm chỗ vướng."}
+                  </p>
+                </div>
+                <div className="how-item">
+                  <span className="how-number">03</span>
+                  <div className="how-icon pink">✳</div>
+                  <h3>{t.how3}</h3>
+                  <p>
+                    {language === "en"
+                      ? "Understand the word, then use it."
+                      : "Hiểu từ khóa rồi dùng ngay trong bài mới."}
+                  </p>
+                </div>
+              </div>
+            </section>
+          </>
+        ) : (
+          <section className="lesson-shell">
+            <div className="lesson-topline">
+              <span>
+                {t.lesson} {lessonIndex + 1} / {lessons.length}
+              </span>
+              <span>{lesson.title[language]}</span>
+            </div>
+            <div
+              className="progress"
+              role="progressbar"
+              aria-valuenow={stepNumber}
+              aria-valuemin={1}
+              aria-valuemax={sequence.length}
+              aria-label="Lesson progress"
+            >
+              <span
+                style={{ width: `${(stepNumber / sequence.length) * 100}%` }}
+              />
+            </div>
+            <div className="lesson-card">
+              <div className="card-heading">
+                <span className="card-step">
+                  {String(stepNumber).padStart(2, "0")} /{" "}
+                  {String(sequence.length).padStart(2, "0")}
+                </span>
+                <h1>{t[step]}</h1>
+                <p>
+                  {step === "question"
+                    ? t.questionHint
+                    : step === "meaning"
+                      ? t.meaningHint
+                      : step === "math"
+                        ? t.mathHint
+                        : step === "result"
+                          ? firstCorrect
+                            ? t.resultCorrectHint
+                            : t.resultHint
+                          : step === "transfer"
+                            ? t.transferHint
+                            : t.completeHint}
+                </p>
+              </div>
+
+              {step === "question" && (
+                <div className="step-content">
+                  <div className="problem-panel">
+                    <span className="panel-label">{t.englishProblem}</span>
+                    <Prompt lesson={lesson} />
+                    <button
+                      className="listen-button"
+                      type="button"
+                      onClick={() => speak(lesson.prompt)}
+                    >
+                      <Speaker />
+                      {t.listen}
+                    </button>
+                    {audioMessage && <p role="status">{audioMessage}</p>}
+                  </div>
+                  <Choices
+                    choices={lesson.answers}
+                    selected={answer}
+                    choose={setAnswer}
+                    label={t.question}
+                  />
+                </div>
+              )}
+              {step === "meaning" && (
+                <div className="step-content">
+                  <div className="problem-panel compact">
+                    <span className="panel-label">{t.originalQuestion}</span>
+                    <Prompt lesson={lesson} />
+                  </div>
+                  <p className="check-prompt">
+                    {lesson.meaningPrompt[language]}
+                  </p>
+                  <Choices
+                    choices={lesson.meanings[language]}
+                    selected={meaning}
+                    choose={setMeaning}
+                    label={t.meaning}
+                  />
+                </div>
+              )}
+              {step === "math" && (
+                <div className="step-content">
+                  <div className="math-panel">
+                    <span>✳</span>
+                    <p>{lesson.mathPrompt[language]}</p>
+                  </div>
+                  <Choices
+                    choices={lesson.mathAnswers}
+                    selected={math}
+                    choose={setMath}
+                    label={t.math}
+                  />
+                </div>
+              )}
+              {step === "result" && (
+                <div className="step-content result-content">
+                  <div className={`diagnosis-banner diagnosis-${diagnosis}`}>
+                    <span className="diagnosis-icon">
+                      {diagnosis === "correct"
+                        ? "✓"
+                        : diagnosis === "language"
+                          ? "Aa"
+                          : diagnosis === "math"
+                            ? "+"
+                            : "?"}
+                    </span>
+                    <div>
+                      <span className="block-kicker">{t.learningClue}</span>
+                      <h2>{assessment.title}</h2>
+                      <p>{assessment.body}</p>
+                    </div>
+                  </div>
+                  <div className="evidence-grid">
+                    <div>
+                      <span>{t.yourAnswer}</span>
+                      <strong>
+                        {lesson.answers.find((x) => x.id === answer)?.text}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>{t.correctAnswer}</span>
+                      <strong>
+                        {
+                          lesson.answers.find(
+                            (x) => x.id === lesson.correctAnswer,
+                          )?.text
+                        }
+                      </strong>
+                    </div>
+                    {!firstCorrect && (
+                      <>
+                        <div>
+                          <span>{t.meaningCheck}</span>
+                          <strong>
+                            {meaning === lesson.correctMeaning
+                              ? t.correct
+                              : t.needsLook}
+                          </strong>
+                        </div>
+                        <div>
+                          <span>{t.mathCheck}</span>
+                          <strong>
+                            {math === lesson.correctMath
+                              ? t.correct
+                              : t.needsLook}
+                          </strong>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  <div className="word-card">
+                    <span className="block-kicker">{t.wordNotice}</span>
+                    <h3>
+                      <mark>{lesson.keyword}</mark>{" "}
+                      <span>{t.changesAction}</span>
+                    </h3>
+                  </div>
+                  <div className="language-grid">
+                    <div>
+                      <span className="block-kicker">{t.simple}</span>
+                      <p>{lesson.simpleEnglish}</p>
+                    </div>
+                    <div>
+                      <span className="block-kicker">{t.vietnamese}</span>
+                      <p lang="vi">{lesson.vietnamese}</p>
+                    </div>
+                  </div>
+                  <div className="comparison">
+                    <span className="block-kicker">{t.compare}</span>
+                    <div className="comparison-grid">
+                      <div>
+                        <strong>{lesson.keyword}</strong>
+                        <p>{lesson.contrast.this[language]}</p>
+                      </div>
+                      <div>
+                        <strong>{lesson.contrast.term}</strong>
+                        <p>{lesson.contrast.other[language]}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="diagram">
+                    <span className="block-kicker">{t.diagram}</span>
+                    <div className="diagram-values">
+                      {lesson.diagram.values.map((item, i) => (
+                        <span
+                          className={
+                            i === lesson.diagram.emphasisIndex ? "emphasis" : ""
+                          }
+                          key={`${item}-${i}`}
+                        >
+                          {item}
+                          {i < lesson.diagram.values.length - 1 && (
+                            <b aria-hidden="true">→</b>
+                          )}
+                        </span>
+                      ))}
+                    </div>
+                    <p>{lesson.diagram.caption[language]}</p>
+                  </div>
+                  <div className="practice-note">
+                    <span>✳</span>
+                    <div>
+                      <strong>{t.practice}</strong>
+                      <p>{assessment.practice}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+              {step === "transfer" && (
+                <div className="step-content">
+                  <div className="problem-panel">
+                    <span className="panel-label">{t.newEnglishProblem}</span>
+                    <p className="problem-text" lang="en">
+                      {lesson.transfer.prompt}
+                    </p>
+                    <button
+                      className="listen-button"
+                      type="button"
+                      onClick={() => speak(lesson.transfer.prompt)}
+                    >
+                      <Speaker />
+                      {t.listen}
+                    </button>
+                  </div>
+                  <Choices
+                    choices={lesson.transfer.answers}
+                    selected={transfer}
+                    choose={setTransfer}
+                    label={t.transfer}
+                  />
+                  {attempts > 0 && (
+                    <div className="transfer-feedback" role="status">
+                      <strong>
+                        {transfer === lesson.transfer.correct
+                          ? t.yes
+                          : attempts >= 2
+                            ? t.reveal
+                            : t.tryAgain}
+                      </strong>
+                      {attempts >= 2 && (
+                        <p>{lesson.transfer.explanation[language]}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+              {step === "complete" && (
+                <div className="complete-content">
+                  <span className="complete-icon">✳</span>
+                  <h2>{t.complete}</h2>
+                  <p>{t.completeHint}</p>
+                  <div className="complete-count">
+                    <strong>{completed.length}</strong>
+                    <span>{t.explored}</span>
+                  </div>
+                </div>
+              )}
+
+              <div className="lesson-actions">
+                <button className="back-button" type="button" onClick={back}>
+                  <Arrow left />
+                  {t.back}
+                </button>
+                {step === "complete" ? (
+                  <button
+                    className="primary-button"
+                    type="button"
+                    onClick={() => reset((lessonIndex + 1) % lessons.length)}
+                  >
+                    {lessonIndex === lessons.length - 1 ? t.restart : t.next}
+                    <Arrow />
+                  </button>
+                ) : (
+                  <button
+                    className="primary-button"
+                    type="button"
+                    disabled={!canContinue}
+                    onClick={advance}
+                  >
+                    {step === "math"
+                      ? t.feedback
+                      : step === "result"
+                        ? t.newQuestion
+                        : t.continue}
+                    <Arrow />
+                  </button>
+                )}
+              </div>
+            </div>
+            <p className="lesson-footer">{t.learning}</p>
+          </section>
+        )}
+        <footer className="site-footer">
+          <span>
+            misread<span className="brand-dot">.</span>
+          </span>
+          <span>{t.learning}</span>
+        </footer>
+      </div>
     </main>
   );
 }

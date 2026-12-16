@@ -1,0 +1,38 @@
+# Ryze Hacks submission draft
+
+## Project title
+
+Misread — Learn the question before solving it
+
+## Short description
+
+Misread helps students learning math in English tell whether a wrong word-problem answer may come from the wording, the calculation, both, or a simple slip. It then teaches the key phrase in simpler English and Vietnamese, shows a visual model, and offers a new question to try.
+
+## The problem
+
+In a word problem, “raised **by** $5” and “raised **to** $5” describe different changes. A student who answers incorrectly may understand addition but misread the English phrase. A single wrong answer cannot reveal the cause, so the learner needs feedback that checks both meaning and math before suggesting what to practice.
+
+## What we built
+
+Misread is a responsive web app with three short lessons covering `raised by`, `twice as many`, and `at least`. Each lesson has an original question, a meaning check, a calculation check, bilingual and visual feedback, and a transfer question. It supports keyboard navigation, larger explanatory text, optional spoken English questions, and local progress without a learner account.
+
+The lesson engine is deliberately curated and deterministic. It does not claim to diagnose a student's ability with certainty. A future version could expand the lesson library and evaluate the feedback with students and teachers.
+
+## Suggested 3-minute video
+
+| Time      | Show                                                                    | Say                                                                                                                          |
+| --------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 0:00–0:25 | Hero and first problem                                                  | “One word changes the answer: raised **by** versus raised **to**.”                                                           |
+| 0:25–1:10 | Pick `$5`, choose the “change until $5” meaning, then solve `3 + 5 = 8` | “The first answer alone is ambiguous. Two checks reveal that the calculation works, while the phrase may have been misread.” |
+| 1:10–1:55 | Feedback screen, bilingual cards and diagram                            | “Misread explains the phrase in simple English and Vietnamese, then shows the price change visually.”                        |
+| 1:55–2:25 | Transfer question; answer `$10`                                         | “A fresh question checks whether the learner can use the phrase again.”                                                      |
+| 2:25–2:50 | Switch to Vietnamese, enlarge text, show mobile layout                  | “The interface supports different language and reading needs.”                                                               |
+| 2:50–3:00 | Show other lesson titles                                                | “The same learning flow covers multiple kinds of mathematical English.”                                                      |
+
+## Submission checklist
+
+- Register on Ryze and Devpost; enter the Ryze Submission ID in the Devpost submission.
+- Opt in to **Best Accessible Education Project** and **Best Design** if the form permits both.
+- Add a public repository or deployed demo link and a YouTube/Vimeo video no longer than 3 minutes.
+- List the actual development tools and services used, as required by the submission form.
+- Show the working flow in the video. Do not claim measured learning gains without user testing.
