@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { Icon } from "./icons";
 import { PriceSwitch } from "./price-switch";
 import type { Diagnosis } from "@/lib/diagnosis";
 import { extraFeedback, extraUi } from "@/lib/extra-ui";
@@ -328,6 +329,35 @@ function Speaker() {
   );
 }
 
+const diagramMarkLabel: Record<Language, { valid: string; invalid: string }> = {
+  en: { valid: "meets the condition", invalid: "does not meet the condition" },
+  vi: { valid: "đáp ứng điều kiện", invalid: "không đáp ứng điều kiện" },
+  es: { valid: "cumple la condición", invalid: "no cumple la condición" },
+  zh: { valid: "符合条件", invalid: "不符合条件" },
+  "zh-Hant": { valid: "符合條件", invalid: "不符合條件" },
+};
+
+function DiagramValue({ value, language }: { value: string; language: Language }) {
+  const mark = value.match(/^(.*)\s([✓✕])$/);
+  const valid = mark?.[2] === "✓";
+  return (
+    <>
+      {mark ? mark[1] : value}
+      {mark && (
+        <>
+          <Icon
+            name={valid ? "check" : "close"}
+            className={valid ? "diagram-mark" : "diagram-mark diagram-mark-invalid"}
+          />
+          <span className="sr-only">
+            {valid ? diagramMarkLabel[language].valid : diagramMarkLabel[language].invalid}
+          </span>
+        </>
+      )}
+    </>
+  );
+}
+
 function Choices({
   choices,
   selected,
@@ -574,7 +604,7 @@ export default function Home() {
             <section className="hero">
               <div className="hero-copy">
                 <div className="eyebrow">
-                  <span>✳</span>
+                  <Icon name="spark" className="eyebrow-icon" />
                   {t.tagline}
                 </div>
                 <h1>
@@ -598,8 +628,8 @@ export default function Home() {
                 <p className="micro-copy">{t.noAccount}</p>
               </div>
               <div className="hero-art" aria-hidden="true">
-                <span className="art-star art-star-one">✳</span>
-                <span className="art-star art-star-two">✳</span>
+                <Icon name="spark" className="art-star art-star-one" />
+                <Icon name="spark" className="art-star art-star-two" />
                 <div className="floating-pill pill-top">
                   MATH <span>×</span> ENGLISH
                 </div>
@@ -619,7 +649,7 @@ export default function Home() {
                   <div className="hero-stroke" />
                 </div>
                 <div className="floating-pill pill-bottom">
-                  <span>✳</span> {t.heroPill}
+                  <Icon name="spark" className="pill-icon" /> {t.heroPill}
                 </div>
               </div>
             </section>
@@ -631,19 +661,19 @@ export default function Home() {
               <div className="how-grid">
                 <div className="how-item">
                   <span className="how-number">01</span>
-                  <div className="how-icon">?</div>
+                  <div className="how-icon"><Icon name="question" /></div>
                   <h3>{t.how1}</h3>
                   <p>{t.how1Body}</p>
                 </div>
                 <div className="how-item">
                   <span className="how-number">02</span>
-                  <div className="how-icon yellow">↔</div>
+                  <div className="how-icon yellow"><Icon name="compare" /></div>
                   <h3>{t.how2}</h3>
                   <p>{t.how2Body}</p>
                 </div>
                 <div className="how-item">
                   <span className="how-number">03</span>
-                  <div className="how-icon pink">✳</div>
+                  <div className="how-icon pink"><Icon name="spark" /></div>
                   <h3>{t.how3}</h3>
                   <p>{t.how3Body}</p>
                 </div>
@@ -673,7 +703,7 @@ export default function Home() {
                       <span>{String(index + 1).padStart(2, "0")}</span>
                       {mastered.includes(item.id) ? (
                         <span className="library-badge mastered">
-                          ✓ {t.masteredBadge}
+                          <Icon name="check" /> {t.masteredBadge}
                         </span>
                       ) : completed.includes(item.id) ? (
                         <span className="library-badge">{t.exploredBadge}</span>
@@ -778,7 +808,7 @@ export default function Home() {
               {step === "math" && (
                 <div className="step-content">
                   <div className="math-panel">
-                    <span>✳</span>
+                    <span className="math-icon"><Icon name="calculator" /></span>
                     <p>{localized(lesson.mathPrompt, language)}</p>
                   </div>
                   <Choices
@@ -793,13 +823,17 @@ export default function Home() {
                 <div className="step-content result-content">
                   <div className={`diagnosis-banner diagnosis-${diagnosis}`}>
                     <span className="diagnosis-icon">
-                      {diagnosis === "correct"
-                        ? "✓"
-                        : diagnosis === "language"
-                          ? "Aa"
-                          : diagnosis === "math"
-                            ? "+"
-                            : "?"}
+                      <Icon
+                        name={diagnosis === "correct"
+                          ? "check"
+                          : diagnosis === "language"
+                            ? "book"
+                            : diagnosis === "math"
+                              ? "calculator"
+                              : diagnosis === "both"
+                                ? "layers"
+                                : "uncertain"}
+                      />
                     </span>
                     <div>
                       <span className="block-kicker">{t.learningClue}</span>
@@ -893,9 +927,9 @@ export default function Home() {
                           }
                           key={`${item}-${i}`}
                         >
-                          {item}
+                          <DiagramValue value={item} language={language} />
                           {i < values.length - 1 && (
-                            <b aria-hidden="true">→</b>
+                            <b aria-hidden="true"><Icon name="arrow" /></b>
                           )}
                         </span>
                       ))}
@@ -903,7 +937,7 @@ export default function Home() {
                     <p>{localized(explanation?.diagram.caption, language)}</p>
                   </div>
                   <div className="practice-note">
-                    <span>✳</span>
+                    <span><Icon name="spark" /></span>
                     <div>
                       <strong>{t.practice}</strong>
                       <p>{assessment.practice}</p>
@@ -948,9 +982,9 @@ export default function Home() {
                       <div className="diagram-values">
                         {lesson.transfer.support.diagram.map((item, i) => (
                           <span key={`${item}-${i}`}>
-                            {item}
+                            <DiagramValue value={item} language={language} />
                             {i < lesson.transfer.support.diagram.length - 1 && (
-                              <b aria-hidden="true">→</b>
+                              <b aria-hidden="true"><Icon name="arrow" /></b>
                             )}
                           </span>
                         ))}
@@ -997,7 +1031,7 @@ export default function Home() {
               )}
               {step === "complete" && (
                 <div className="complete-content">
-                  <span className="complete-icon">✳</span>
+                  <span className="complete-icon"><Icon name="check" /></span>
                   <h2>
                     {transferFeedback?.mastered
                       ? t.masteredTitle

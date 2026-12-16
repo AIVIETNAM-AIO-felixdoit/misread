@@ -67,7 +67,7 @@ export function PriceSwitch({ language }: { language: Language }) {
 
   return (
     <section className="price-switch" aria-labelledby="price-switch-heading">
-      <span className="block-kicker">BY ↔ TO</span>
+      <span className="block-kicker">BY / TO</span>
       <h3 id="price-switch-heading">{t.heading}</h3>
       <p>{t.instruction}</p>
       <div className="price-switch-options" role="group" aria-label={t.heading}>
