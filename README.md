@@ -18,13 +18,13 @@ Open <http://localhost:3000>. No account or API key is needed.
 1. Start the first lesson. For “raised **by** $5,” choose **$5** to model reading “by” as “to.”
 2. In the meaning check, choose “Change the price until it is $5.” In the math check, choose **8** for `3 + 5`.
 3. The feedback suggests a possible wording mix-up and shows `raised by` beside `raised to`. It does not claim certainty from one response.
-4. Solve the transfer question. Open the word library for seven more lessons.
+4. Solve the transfer question. If needed, open its optional simpler English, Vietnamese, and diagram hints. Open the word library for seven more lessons.
 
 Switch EN/VI in the header. The A+ button enlarges explanatory text, and the listen button reads English questions aloud when the browser supports speech synthesis. The flow uses native buttons and visible keyboard focus. No learner account is needed.
 
 ## Backend and data
 
-The eight curated, bilingual lessons live in `src/server/lessons.ts`. The browser receives questions and answer choices from `GET /api/lessons`; the answer keys and explanations stay on the server until the learner submits the meaning and math checks. `POST /api/attempts` validates all three choices, stores an attempt, and returns the suggested feedback. `PATCH /api/attempts/{id}` grades a transfer answer. `GET /api/attempts?learnerId={id}` restores explored and mastered lessons.
+The eight curated, bilingual lessons live in `src/server/lessons.ts`. The browser receives questions, answer choices, and optional transfer hints from `GET /api/lessons`; the answer keys and explanations stay on the server until the learner submits the meaning and math checks. `POST /api/attempts` validates all three choices, stores an attempt, and returns the suggested feedback. `PATCH /api/attempts/{id}` grades a transfer answer. `GET /api/attempts?learnerId={id}` restores explored and mastered lessons.
 
 The browser creates a random learner ID and stores it locally. The backend stores that ID, answer choices, feedback category, transfer attempts, and timestamps in SQLite. It does not ask for names, email addresses, or accounts. The database is created at `.data/misread.sqlite` by default. Set `MISREAD_DB_PATH` to an absolute path on a **persistent writable disk** when hosting a long-running Node server. A deployment with an ephemeral filesystem will not retain progress.
 

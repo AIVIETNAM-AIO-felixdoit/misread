@@ -941,6 +941,28 @@ mark {
   color: #69562c;
   font-size: 0.9rem;
 }
+.transfer-support {
+  border: 1px solid #e6deee;
+  border-radius: 12px;
+  background: #fcfaff;
+  padding: 16px 19px;
+}
+.transfer-support summary {
+  cursor: pointer;
+  color: var(--purple-dark);
+  font-weight: 800;
+  line-height: 1.45;
+}
+.transfer-support summary:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 4px;
+}
+.transfer-support[open] summary {
+  margin-bottom: 17px;
+}
+.transfer-support .diagram {
+  margin-top: 12px;
+}
 .transfer-feedback p {
   margin: 6px 0 0;
 }

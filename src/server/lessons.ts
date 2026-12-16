@@ -14,6 +14,7 @@ export function publicLesson(lesson: Lesson): PublicLesson {
     transfer: {
       prompt: lesson.transfer.prompt,
       answers: lesson.transfer.answers,
+      support: lesson.transfer.support,
     },
   };
 }
@@ -84,6 +85,11 @@ export const lessons: Lesson[] = [
         { id: "6", text: "$6" },
         { id: "2", text: "$2" },
       ],
+      support: {
+        simpleEnglish: "A pen starts at $4. Add $6 to its price. What is the new price?",
+        vietnamese: "Bút ban đầu giá $4. Giá tăng thêm $6. Giá mới là bao nhiêu?",
+        diagram: ["$4", "+ $6", "?"],
+      },
       correct: "10",
       explanation: {
         en: "$4 + $6 = $10. ‘By’ tells you how much to add.",
@@ -156,6 +162,11 @@ export const lessons: Lesson[] = [
         { id: "7", text: "7 stickers" },
         { id: "3", text: "3 stickers" },
       ],
+      support: {
+        simpleEnglish: "Ava has two groups of 5 stickers. How many stickers?",
+        vietnamese: "Noah có 5 nhãn dán. Ava có gấp đôi số đó. Ava có bao nhiêu?",
+        diagram: ["5", "× 2", "?"],
+      },
       correct: "10",
       explanation: {
         en: "5 × 2 = 10. Twice means two equal groups.",
@@ -225,6 +236,11 @@ export const lessons: Lesson[] = [
         { id: "7", text: "7 stars" },
         { id: "9", text: "9 stars" },
       ],
+      support: {
+        simpleEnglish: "You need 8 or more stars. What is the smallest number that works?",
+        vietnamese: "Cần từ 8 ngôi sao trở lên. Ít nhất bao nhiêu ngôi sao là đủ?",
+        diagram: ["7 ✕", "8 ✓", "9 ✓"],
+      },
       correct: "8",
       explanation: {
         en: "8 counts. ‘At least’ includes the number named.",
@@ -297,6 +313,11 @@ export const lessons: Lesson[] = [
         { id: "7", text: "7 pencils" },
         { id: "2", text: "2 pencils" },
       ],
+      support: {
+        simpleEnglish: "Five boxes have two pencils in every box. How many pencils altogether?",
+        vietnamese: "Có 5 hộp, mỗi hộp 2 bút chì. Tổng cộng có bao nhiêu bút?",
+        diagram: ["2 + 2 + 2 + 2 + 2", "?"],
+      },
       correct: "10",
       explanation: {
         en: "Five groups of two make 10 pencils.",
@@ -369,6 +390,11 @@ export const lessons: Lesson[] = [
         { id: "16", text: "16 stickers" },
         { id: "80", text: "80 stickers" },
       ],
+      support: {
+        simpleEnglish: "Split 20 stickers into 4 equal groups. How many in each group?",
+        vietnamese: "Chia đều 20 nhãn dán cho 4 bạn. Mỗi bạn được bao nhiêu?",
+        diagram: ["20", "÷ 4", "?"],
+      },
       correct: "5",
       explanation: {
         en: "20 ÷ 4 = 5 stickers for each friend.",
@@ -438,6 +464,11 @@ export const lessons: Lesson[] = [
         { id: "1", text: "1 stamp" },
         { id: "30", text: "30 stamps" },
       ],
+      support: {
+        simpleEnglish: "Tara has 6 stamps. Eli has 5 more than Tara. How many does Eli have?",
+        vietnamese: "Tara có 6 con tem, Eli nhiều hơn 5 con tem. Eli có bao nhiêu?",
+        diagram: ["6", "+ 5", "?"],
+      },
       correct: "11",
       explanation: {
         en: "6 + 5 = 11. ‘More than’ adds to the starting amount.",
@@ -507,6 +538,11 @@ export const lessons: Lesson[] = [
         { id: "17", text: "17 cards" },
         { id: "5", text: "5 cards" },
       ],
+      support: {
+        simpleEnglish: "Jo has five less than Kai's 12 cards. How many cards?",
+        vietnamese: "Kai có 12 thẻ, Jo ít hơn 5 thẻ. Jo có bao nhiêu?",
+        diagram: ["12", "− 5", "?"],
+      },
       correct: "7",
       explanation: {
         en: "12 − 5 = 7. ‘Fewer than’ subtracts from the starting amount.",
@@ -576,6 +612,11 @@ export const lessons: Lesson[] = [
         { id: "9", text: "9 kilometers" },
         { id: "1", text: "1 kilometer" },
       ],
+      support: {
+        simpleEnglish: "The runner goes 4 kilometers every hour for 5 hours. How far?",
+        vietnamese: "Người chạy đi 4 ki-lô-mét mỗi giờ trong 5 giờ. Tổng quãng đường là bao nhiêu?",
+        diagram: ["4 km/hour", "× 5 hours", "?"],
+      },
       correct: "20",
       explanation: {
         en: "4 × 5 = 20 kilometers over five hours.",

@@ -39,6 +39,10 @@ test("every lesson has a valid answer for each step", () => {
       lesson.diagram.emphasisIndex >= 0 &&
         lesson.diagram.emphasisIndex < lesson.diagram.values.length,
     );
+    assert.ok(lesson.transfer.support.simpleEnglish.trim());
+    assert.ok(lesson.transfer.support.vietnamese.trim());
+    assert.ok(lesson.transfer.support.diagram.length > 0);
+    assert.ok(lesson.transfer.support.diagram.every((item) => item.trim()));
   }
 });
 
@@ -52,6 +56,7 @@ test("public lessons do not reveal grading keys", () => {
     assert.equal("diagram" in publicData, false);
     assert.equal("correct" in publicData.transfer, false);
     assert.equal("explanation" in publicData.transfer, false);
+    assert.deepEqual(publicData.transfer.support, lesson.transfer.support);
   }
 });
 

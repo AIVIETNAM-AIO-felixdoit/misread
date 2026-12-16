@@ -87,6 +87,7 @@ const ui = {
     wordNotice: "THE WORD TO NOTICE",
     changesAction: "changes the action",
     newEnglishProblem: "ONE MORE ENGLISH WORD PROBLEM",
+    transferSupport: "Need help? View simple English, Vietnamese and a diagram",
     loadError: "Lessons could not load. Please reload the page.",
     saveError: "Your answer could not be saved. Please try again.",
     checking: "Checking...",
@@ -158,6 +159,7 @@ const ui = {
     wordNotice: "CỤM TỪ CẦN CHÚ Ý",
     changesAction: "làm thay đổi phép tính",
     newEnglishProblem: "THÊM MỘT ĐỀ TOÁN TIẾNG ANH",
+    transferSupport: "Cần gợi ý? Xem tiếng Anh đơn giản, tiếng Việt và sơ đồ",
     loadError: "Không tải được bài học. Hãy tải lại trang.",
     saveError: "Chưa lưu được câu trả lời. Hãy thử lại.",
     checking: "Đang kiểm tra...",
@@ -918,6 +920,32 @@ export default function Home() {
                       {t.listen}
                     </button>
                   </div>
+                  <details className="transfer-support">
+                    <summary>{t.transferSupport}</summary>
+                    <div className="language-grid">
+                      <div>
+                        <span className="block-kicker">{t.simple}</span>
+                        <p lang="en">{lesson.transfer.support.simpleEnglish}</p>
+                      </div>
+                      <div>
+                        <span className="block-kicker">{t.vietnamese}</span>
+                        <p lang="vi">{lesson.transfer.support.vietnamese}</p>
+                      </div>
+                    </div>
+                    <div className="diagram">
+                      <span className="block-kicker">{t.diagram}</span>
+                      <div className="diagram-values">
+                        {lesson.transfer.support.diagram.map((item, i) => (
+                          <span key={`${item}-${i}`}>
+                            {item}
+                            {i < lesson.transfer.support.diagram.length - 1 && (
+                              <b aria-hidden="true">→</b>
+                            )}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </details>
                   <Choices
                     choices={lesson.transfer.answers}
                     selected={transfer}

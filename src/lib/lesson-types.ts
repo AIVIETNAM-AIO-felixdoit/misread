@@ -22,6 +22,11 @@ export type Lesson = {
   transfer: {
     prompt: string;
     answers: Choice[];
+    support: {
+      simpleEnglish: string;
+      vietnamese: string;
+      diagram: string[];
+    };
     correct: string;
     explanation: Localized;
   };
