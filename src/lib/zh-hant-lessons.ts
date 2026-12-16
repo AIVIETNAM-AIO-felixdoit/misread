@@ -8,8 +8,8 @@ export const zhHantLessons = {
     ],
     "transferAnswerLabels": [
       "$10",
-      "$6",
-      "$2"
+      "$14",
+      "$6"
     ],
     "meaningPrompt": "“raised by $5” 對應哪種計算？",
     "meanings": [
@@ -36,8 +36,8 @@ export const zhHantLessons = {
       "+ $5",
       "$8"
     ],
-    "transferSupport": "一支筆原價 $4，漲價 $6。新價格是多少？",
-    "transferExplanation": "$4 + $6 = $10。“By” 表示增加的金額。"
+    "transferSupport": "一支筆原價 $4，價格漲到 $10。新價格是多少？",
+    "transferExplanation": "新價格是 $10。“Raised to” 表示最終價格，而不是增加的金額。"
   },
   "twice-as-many": {
     "title": "兩倍還是多兩個？",
@@ -47,8 +47,8 @@ export const zhHantLessons = {
       "2 個彈珠"
     ],
     "transferAnswerLabels": [
-      "10 張貼紙",
       "7 張貼紙",
+      "10 張貼紙",
       "3 張貼紙"
     ],
     "meaningPrompt": "“twice as many” 是什麼意思？",
@@ -76,8 +76,8 @@ export const zhHantLessons = {
       "× 2",
       "8"
     ],
-    "transferSupport": "Noah 有 5 張貼紙，Ava 的數量是他的兩倍。Ava 有多少張？",
-    "transferExplanation": "5 × 2 = 10。“Twice” 表示兩個相同的組。"
+    "transferSupport": "Noah 有 5 張貼紙，Ava 比他多 2 張。Ava 有多少張？",
+    "transferExplanation": "5 + 2 = 7。“Two more” 表示多 2，而不是兩倍。"
   },
   "at-least": {
     "title": "找最小值",
@@ -87,9 +87,9 @@ export const zhHantLessons = {
       "7 分"
     ],
     "transferAnswerLabels": [
-      "8 顆星",
-      "7 顆星",
-      "9 顆星"
+      "8 個錯誤",
+      "7 個錯誤",
+      "9 個錯誤"
     ],
     "meaningPrompt": "“at least 6” 包括哪些數？",
     "meanings": [
@@ -116,8 +116,8 @@ export const zhHantLessons = {
       "6 ✓",
       "7 ✓"
     ],
-    "transferSupport": "需要至少 8 顆星才能解鎖。最少需要幾顆？",
-    "transferExplanation": "8 也算。“At least” 包括提到的數字本身。"
+    "transferSupport": "最多可以錯 8 題仍能通過。最多可以錯幾題？",
+    "transferExplanation": "錯 8 題仍能通過。“At most” 包括這個數字本身，但不能超過它。"
   },
   "each-group": {
     "title": "每組是什麼意思？",
@@ -128,7 +128,7 @@ export const zhHantLessons = {
     ],
     "transferAnswerLabels": [
       "10 支鉛筆",
-      "7 支鉛筆",
+      "50 支鉛筆",
       "2 支鉛筆"
     ],
     "meaningPrompt": "“each bag has 4” 表示什麼？",
@@ -156,8 +156,8 @@ export const zhHantLessons = {
       "3 × 4",
       "12"
     ],
-    "transferSupport": "有 5 個盒子，每盒 2 支鉛筆。一共有多少支？",
-    "transferExplanation": "五組，每組兩支，一共 10 支鉛筆。"
+    "transferSupport": "有 5 個盒子，一共裝了 10 支鉛筆。一共有多少支？",
+    "transferExplanation": "一共 10 支。“In total” 是所有盒子的總數，所以不用乘以 5。"
   },
   "shared-equally": {
     "title": "平均分配",
@@ -167,9 +167,9 @@ export const zhHantLessons = {
       "36 塊餅乾"
     ],
     "transferAnswerLabels": [
+      "80 張貼紙",
       "5 張貼紙",
-      "16 張貼紙",
-      "80 張貼紙"
+      "24 張貼紙"
     ],
     "meaningPrompt": "12 塊餅乾要怎樣分？",
     "meanings": [
@@ -196,8 +196,8 @@ export const zhHantLessons = {
       "÷ 3 個孩子",
       "每人 4 塊"
     ],
-    "transferSupport": "把 20 張貼紙平均分給 4 個朋友。每人得到幾張？",
-    "transferExplanation": "20 ÷ 4 = 5，每人得到 5 張貼紙。"
+    "transferSupport": "4 個朋友每人得到 20 張貼紙。一共多少張？",
+    "transferExplanation": "20 × 4 = 80。“Each get 20” 表示每人都有 20 張，所以要相乘。"
   },
   "more-than": {
     "title": "比朋友多多少？",
@@ -207,8 +207,8 @@ export const zhHantLessons = {
       "21 張貼紙"
     ],
     "transferAnswerLabels": [
-      "11 張郵票",
       "1 張郵票",
+      "11 張郵票",
       "30 張郵票"
     ],
     "meaningPrompt": "“3 more than Nina” 是什麼意思？",
@@ -236,8 +236,8 @@ export const zhHantLessons = {
       "+ 3",
       "10"
     ],
-    "transferSupport": "Tara 有 6 張郵票，Eli 比她多 5 張。Eli 有多少張？",
-    "transferExplanation": "6 + 5 = 11。“More than” 表示在原數上增加。"
+    "transferSupport": "Tara 有 6 張郵票，Eli 比她少 5 張。Eli 有多少張？",
+    "transferExplanation": "6 − 5 = 1。“Fewer than” 表示減去，雖然看起來像 “more than”。"
   },
   "fewer-than": {
     "title": "比朋友少多少？",
@@ -247,8 +247,8 @@ export const zhHantLessons = {
       "4 個貝殼"
     ],
     "transferAnswerLabels": [
-      "7 張卡片",
       "17 張卡片",
+      "7 張卡片",
       "5 張卡片"
     ],
     "meaningPrompt": "“4 fewer than Lia” 是什麼意思？",
@@ -276,8 +276,8 @@ export const zhHantLessons = {
       "− 4",
       "5"
     ],
-    "transferSupport": "Kai 有 12 張卡片，Jo 比他少 5 張。Jo 有多少張？",
-    "transferExplanation": "12 − 5 = 7。“Fewer than” 表示從原數中減去。"
+    "transferSupport": "Kai 有 12 張卡片，Jo 比他多 5 張。Jo 有多少張？",
+    "transferExplanation": "12 + 5 = 17。“More than” 表示增加，雖然看起來像 “fewer than”。"
   },
   "per-hour": {
     "title": "每小時的速度",
@@ -287,9 +287,9 @@ export const zhHantLessons = {
       "2 公里"
     ],
     "transferAnswerLabels": [
-      "20 公里",
-      "9 公里",
-      "1 公里"
+      "4 公里",
+      "100 公里",
+      "20 公里"
     ],
     "meaningPrompt": "“6 kilometers per hour” 是什麼意思？",
     "meanings": [
@@ -316,7 +316,7 @@ export const zhHantLessons = {
       "6 × 3",
       "18 公里"
     ],
-    "transferSupport": "跑者每小時跑 4 公里，持續 5 小時。總共跑了多遠？",
-    "transferExplanation": "4 × 5 = 20 公里。"
+    "transferSupport": "跑者以穩定速度在 5 小時內一共跑了 20 公里。每小時跑多遠？",
+    "transferExplanation": "20 ÷ 5 = 4 公里。“In total” 是整段路程，所以要除以 5 得到每小時的距離。"
   }
 };

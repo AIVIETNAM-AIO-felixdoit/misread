@@ -778,12 +778,6 @@ mark {
 .back-button:hover {
   color: var(--purple-dark);
 }
-.lesson-footer {
-  color: #aaa5b1;
-  text-align: center;
-  font-size: 0.8rem;
-  margin-top: 23px;
-}
 .diagnosis-banner {
   display: flex;
   gap: 20px;

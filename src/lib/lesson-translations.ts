@@ -25,7 +25,7 @@ export const baseLessonTranslations: Record<
     es: {
       title: "Un precio cambia",
       answerLabels: ["$8", "$5", "$2"],
-      transferAnswerLabels: ["$10", "$6", "$2"],
+      transferAnswerLabels: ["$10", "$14", "$6"],
       meaningPrompt: "¿Qué operación corresponde a «raised by $5»?",
       meanings: [
         { id: "add", text: "Empezar con $3 y sumar $5" },
@@ -38,13 +38,13 @@ export const baseLessonTranslations: Record<
       contrastOther: "raised to $5 = llegar a $5",
       diagramCaption: "Precio inicial + aumento = precio nuevo",
       diagramValues: ["$3", "+ $5", "$8"],
-      transferSupport: "Un bolígrafo cuesta $4. Su precio aumenta $6. ¿Cuál es el precio nuevo?",
-      transferExplanation: "$4 + $6 = $10. «By» indica cuánto se suma.",
+      transferSupport: "Un bolígrafo cuesta $4. Su precio sube hasta $10. ¿Cuál es el precio nuevo?",
+      transferExplanation: "El precio nuevo es $10. «Raised to» indica el precio final, no cuánto se suma.",
     },
     zh: {
       title: "价格变化",
       answerLabels: ["$8", "$5", "$2"],
-      transferAnswerLabels: ["$10", "$6", "$2"],
+      transferAnswerLabels: ["$10", "$14", "$6"],
       meaningPrompt: "“raised by $5” 对应哪种计算？",
       meanings: [
         { id: "add", text: "从 $3 开始，再加 $5" },
@@ -57,15 +57,15 @@ export const baseLessonTranslations: Record<
       contrastOther: "raised to $5 = 增加到 $5",
       diagramCaption: "原价 + 涨幅 = 新价格",
       diagramValues: ["$3", "+ $5", "$8"],
-      transferSupport: "一支笔原价 $4，涨价 $6。新价格是多少？",
-      transferExplanation: "$4 + $6 = $10。“By” 表示增加的金额。",
+      transferSupport: "一支笔原价 $4，价格涨到 $10。新价格是多少？",
+      transferExplanation: "新价格是 $10。“Raised to” 表示最终价格，而不是增加的金额。",
     },
   },
   "twice-as-many": {
     es: {
       title: "¿El doble o dos más?",
       answerLabels: ["8 canicas", "6 canicas", "2 canicas"],
-      transferAnswerLabels: ["10 pegatinas", "7 pegatinas", "3 pegatinas"],
+      transferAnswerLabels: ["7 pegatinas", "10 pegatinas", "3 pegatinas"],
       meaningPrompt: "¿Qué significa «twice as many»?",
       meanings: [
         { id: "multiply", text: "Formar dos grupos de 4" },
@@ -78,13 +78,13 @@ export const baseLessonTranslations: Record<
       contrastOther: "two more = sumar 2",
       diagramCaption: "Dos grupos iguales de cuatro canicas",
       diagramValues: ["4", "× 2", "8"],
-      transferSupport: "Noah tiene 5 pegatinas. Ava tiene el doble. ¿Cuántas tiene Ava?",
-      transferExplanation: "5 × 2 = 10. «Twice» significa dos grupos iguales.",
+      transferSupport: "Noah tiene 5 pegatinas. Ava tiene 2 más que Noah. ¿Cuántas tiene Ava?",
+      transferExplanation: "5 + 2 = 7. «Two more» suma 2; no duplica.",
     },
     zh: {
       title: "两倍还是多两个？",
       answerLabels: ["8 个弹珠", "6 个弹珠", "2 个弹珠"],
-      transferAnswerLabels: ["10 张贴纸", "7 张贴纸", "3 张贴纸"],
+      transferAnswerLabels: ["7 张贴纸", "10 张贴纸", "3 张贴纸"],
       meaningPrompt: "“twice as many” 是什么意思？",
       meanings: [
         { id: "multiply", text: "分成两组，每组 4 个" },
@@ -97,15 +97,15 @@ export const baseLessonTranslations: Record<
       contrastOther: "two more = 加 2",
       diagramCaption: "两组相同的弹珠，每组四个",
       diagramValues: ["4", "× 2", "8"],
-      transferSupport: "Noah 有 5 张贴纸，Ava 的数量是他的两倍。Ava 有多少张？",
-      transferExplanation: "5 × 2 = 10。“Twice” 表示两个相同的组。",
+      transferSupport: "Noah 有 5 张贴纸，Ava 比他多 2 张。Ava 有多少张？",
+      transferExplanation: "5 + 2 = 7。“Two more” 表示多 2，而不是两倍。",
     },
   },
   "at-least": {
     es: {
       title: "Encontrar el mínimo",
       answerLabels: ["6 puntos", "5 puntos", "7 puntos"],
-      transferAnswerLabels: ["8 estrellas", "7 estrellas", "9 estrellas"],
+      transferAnswerLabels: ["8 errores", "7 errores", "9 errores"],
       meaningPrompt: "¿Qué permite «at least 6»?",
       meanings: [
         { id: "minimum", text: "6 o más" },
@@ -118,13 +118,13 @@ export const baseLessonTranslations: Record<
       contrastOther: "at most 6 = 6 o menos",
       diagramCaption: "El 6 cuenta; el 5 está por debajo del mínimo",
       diagramValues: ["5 ✕", "6 ✓", "7 ✓"],
-      transferSupport: "Necesitas 8 estrellas o más. ¿Cuál es el mínimo que sirve?",
-      transferExplanation: "8 cuenta. «At least» incluye el número indicado.",
+      transferSupport: "Puedes cometer 8 errores o menos y aprobar. ¿Cuál es el máximo que sirve?",
+      transferExplanation: "8 todavía aprueba. «At most» incluye el número indicado y nada por encima.",
     },
     zh: {
       title: "找最小值",
       answerLabels: ["6 分", "5 分", "7 分"],
-      transferAnswerLabels: ["8 颗星", "7 颗星", "9 颗星"],
+      transferAnswerLabels: ["8 个错误", "7 个错误", "9 个错误"],
       meaningPrompt: "“at least 6” 包括哪些数？",
       meanings: [
         { id: "minimum", text: "6 或更多" },
@@ -137,15 +137,15 @@ export const baseLessonTranslations: Record<
       contrastOther: "at most 6 = 6 或更少",
       diagramCaption: "6 包含在内；5 低于最低要求",
       diagramValues: ["5 ✕", "6 ✓", "7 ✓"],
-      transferSupport: "需要至少 8 颗星才能解锁。最少需要几颗？",
-      transferExplanation: "8 也算。“At least” 包括提到的数字本身。",
+      transferSupport: "最多可以错 8 题仍能通过。最多可以错几题？",
+      transferExplanation: "错 8 题仍能通过。“At most” 包括这个数字本身，但不能超过它。",
     },
   },
   "each-group": {
     es: {
       title: "¿Qué significa cada?",
       answerLabels: ["12 manzanas", "7 manzanas", "4 manzanas"],
-      transferAnswerLabels: ["10 lápices", "7 lápices", "2 lápices"],
+      transferAnswerLabels: ["10 lápices", "50 lápices", "2 lápices"],
       meaningPrompt: "¿Qué indica «each bag has 4»?",
       meanings: [
         { id: "groups", text: "Cada una de las 3 bolsas tiene 4 manzanas" },
@@ -158,13 +158,13 @@ export const baseLessonTranslations: Record<
       contrastOther: "4 in total = 4 entre todas las bolsas",
       diagramCaption: "Tres grupos iguales de cuatro",
       diagramValues: ["4 + 4 + 4", "3 × 4", "12"],
-      transferSupport: "Hay 5 cajas con 2 lápices en cada una. ¿Cuántos lápices hay en total?",
-      transferExplanation: "Cinco grupos de dos son 10 lápices.",
+      transferSupport: "Hay 5 cajas. Entre todas tienen 10 lápices. ¿Cuántos lápices hay en total?",
+      transferExplanation: "Hay 10 lápices. «In total» cuenta todas las cajas juntas, así que no se multiplica por 5.",
     },
     zh: {
       title: "每组是什么意思？",
       answerLabels: ["12 个苹果", "7 个苹果", "4 个苹果"],
-      transferAnswerLabels: ["10 支铅笔", "7 支铅笔", "2 支铅笔"],
+      transferAnswerLabels: ["10 支铅笔", "50 支铅笔", "2 支铅笔"],
       meaningPrompt: "“each bag has 4” 表示什么？",
       meanings: [
         { id: "groups", text: "3 个袋子每个都有 4 个苹果" },
@@ -177,15 +177,15 @@ export const baseLessonTranslations: Record<
       contrastOther: "4 in total = 所有袋子共 4 个",
       diagramCaption: "三组相同的苹果，每组四个",
       diagramValues: ["4 + 4 + 4", "3 × 4", "12"],
-      transferSupport: "有 5 个盒子，每盒 2 支铅笔。一共有多少支？",
-      transferExplanation: "五组，每组两支，一共 10 支铅笔。",
+      transferSupport: "有 5 个盒子，一共装了 10 支铅笔。一共有多少支？",
+      transferExplanation: "一共 10 支。“In total” 是所有盒子的总数，所以不用乘以 5。",
     },
   },
   "shared-equally": {
     es: {
       title: "Repartir por igual",
       answerLabels: ["4 galletas", "9 galletas", "36 galletas"],
-      transferAnswerLabels: ["5 pegatinas", "16 pegatinas", "80 pegatinas"],
+      transferAnswerLabels: ["80 pegatinas", "5 pegatinas", "24 pegatinas"],
       meaningPrompt: "¿Cómo se reparten las 12 galletas?",
       meanings: [
         { id: "divide", text: "Dividir 12 en 3 grupos iguales" },
@@ -198,13 +198,13 @@ export const baseLessonTranslations: Record<
       contrastOther: "12 each for 3 = 12 × 3",
       diagramCaption: "Cada niño recibe la misma cantidad",
       diagramValues: ["12 galletas", "÷ 3 niños", "4 por niño"],
-      transferSupport: "Reparte 20 pegatinas por igual entre 4 amigos. ¿Cuántas recibe cada uno?",
-      transferExplanation: "20 ÷ 4 = 5 pegatinas para cada amigo.",
+      transferSupport: "Cada uno de los 4 amigos recibe 20 pegatinas. ¿Cuántas hay en total?",
+      transferExplanation: "20 × 4 = 80. «Each get 20» significa que cada amigo tiene 20, así que se multiplica.",
     },
     zh: {
       title: "平均分配",
       answerLabels: ["4 块饼干", "9 块饼干", "36 块饼干"],
-      transferAnswerLabels: ["5 张贴纸", "16 张贴纸", "80 张贴纸"],
+      transferAnswerLabels: ["80 张贴纸", "5 张贴纸", "24 张贴纸"],
       meaningPrompt: "12 块饼干要怎样分？",
       meanings: [
         { id: "divide", text: "把 12 分成 3 个相等的组" },
@@ -217,15 +217,15 @@ export const baseLessonTranslations: Record<
       contrastOther: "12 each for 3 = 12 × 3",
       diagramCaption: "每个孩子得到一样多的饼干",
       diagramValues: ["12 块饼干", "÷ 3 个孩子", "每人 4 块"],
-      transferSupport: "把 20 张贴纸平均分给 4 个朋友。每人得到几张？",
-      transferExplanation: "20 ÷ 4 = 5，每人得到 5 张贴纸。",
+      transferSupport: "4 个朋友每人得到 20 张贴纸。一共多少张？",
+      transferExplanation: "20 × 4 = 80。“Each get 20” 表示每人都有 20 张，所以要相乘。",
     },
   },
   "more-than": {
     es: {
       title: "Más que un amigo",
       answerLabels: ["10 pegatinas", "4 pegatinas", "21 pegatinas"],
-      transferAnswerLabels: ["11 sellos", "1 sello", "30 sellos"],
+      transferAnswerLabels: ["1 sello", "11 sellos", "30 sellos"],
       meaningPrompt: "¿Qué significa «3 more than Nina»?",
       meanings: [
         { id: "add", text: "Empezar con los 7 de Nina y sumar 3" },
@@ -238,13 +238,13 @@ export const baseLessonTranslations: Record<
       contrastOther: "3 fewer than 7 = 7 − 3",
       diagramCaption: "Empieza con la cantidad de Nina y suma tres",
       diagramValues: ["7", "+ 3", "10"],
-      transferSupport: "Tara tiene 6 sellos. Eli tiene 5 más. ¿Cuántos tiene Eli?",
-      transferExplanation: "6 + 5 = 11. «More than» suma a la cantidad inicial.",
+      transferSupport: "Tara tiene 6 sellos. Eli tiene 5 menos que Tara. ¿Cuántos tiene Eli?",
+      transferExplanation: "6 − 5 = 1. «Fewer than» resta, aunque se parece a «more than».",
     },
     zh: {
       title: "比朋友多多少？",
       answerLabels: ["10 张贴纸", "4 张贴纸", "21 张贴纸"],
-      transferAnswerLabels: ["11 张邮票", "1 张邮票", "30 张邮票"],
+      transferAnswerLabels: ["1 张邮票", "11 张邮票", "30 张邮票"],
       meaningPrompt: "“3 more than Nina” 是什么意思？",
       meanings: [
         { id: "add", text: "从 Nina 的 7 张开始，再加 3 张" },
@@ -257,15 +257,15 @@ export const baseLessonTranslations: Record<
       contrastOther: "3 fewer than 7 = 7 − 3",
       diagramCaption: "从 Nina 的数量开始，再加三",
       diagramValues: ["7", "+ 3", "10"],
-      transferSupport: "Tara 有 6 张邮票，Eli 比她多 5 张。Eli 有多少张？",
-      transferExplanation: "6 + 5 = 11。“More than” 表示在原数上增加。",
+      transferSupport: "Tara 有 6 张邮票，Eli 比她少 5 张。Eli 有多少张？",
+      transferExplanation: "6 − 5 = 1。“Fewer than” 表示减去，虽然看起来像 “more than”。",
     },
   },
   "fewer-than": {
     es: {
       title: "Menos que un amigo",
       answerLabels: ["5 conchas", "13 conchas", "4 conchas"],
-      transferAnswerLabels: ["7 tarjetas", "17 tarjetas", "5 tarjetas"],
+      transferAnswerLabels: ["17 tarjetas", "7 tarjetas", "5 tarjetas"],
       meaningPrompt: "¿Qué significa «4 fewer than Lia»?",
       meanings: [
         { id: "subtract", text: "Empezar con los 9 de Lia y restar 4" },
@@ -278,13 +278,13 @@ export const baseLessonTranslations: Record<
       contrastOther: "4 more than 9 = 9 + 4",
       diagramCaption: "Empieza con la cantidad de Lia y resta cuatro",
       diagramValues: ["9", "− 4", "5"],
-      transferSupport: "Kai tiene 12 tarjetas. Jo tiene 5 menos. ¿Cuántas tiene Jo?",
-      transferExplanation: "12 − 5 = 7. «Fewer than» resta de la cantidad inicial.",
+      transferSupport: "Kai tiene 12 tarjetas. Jo tiene 5 más. ¿Cuántas tiene Jo?",
+      transferExplanation: "12 + 5 = 17. «More than» suma, aunque se parece a «fewer than».",
     },
     zh: {
       title: "比朋友少多少？",
       answerLabels: ["5 个贝壳", "13 个贝壳", "4 个贝壳"],
-      transferAnswerLabels: ["7 张卡片", "17 张卡片", "5 张卡片"],
+      transferAnswerLabels: ["17 张卡片", "7 张卡片", "5 张卡片"],
       meaningPrompt: "“4 fewer than Lia” 是什么意思？",
       meanings: [
         { id: "subtract", text: "从 Lia 的 9 张开始，减去 4 张" },
@@ -297,15 +297,15 @@ export const baseLessonTranslations: Record<
       contrastOther: "4 more than 9 = 9 + 4",
       diagramCaption: "从 Lia 的数量开始，再减去四",
       diagramValues: ["9", "− 4", "5"],
-      transferSupport: "Kai 有 12 张卡片，Jo 比他少 5 张。Jo 有多少张？",
-      transferExplanation: "12 − 5 = 7。“Fewer than” 表示从原数中减去。",
+      transferSupport: "Kai 有 12 张卡片，Jo 比他多 5 张。Jo 有多少张？",
+      transferExplanation: "12 + 5 = 17。“More than” 表示增加，虽然看起来像 “fewer than”。",
     },
   },
   "per-hour": {
     es: {
       title: "Una tasa por hora",
       answerLabels: ["18 kilómetros", "9 kilómetros", "2 kilómetros"],
-      transferAnswerLabels: ["20 kilómetros", "9 kilómetros", "1 kilómetro"],
+      transferAnswerLabels: ["4 kilómetros", "100 kilómetros", "20 kilómetros"],
       meaningPrompt: "¿Qué significa «6 kilometers per hour»?",
       meanings: [
         { id: "repeat", text: "Recorrer 6 kilómetros en cada hora" },
@@ -318,13 +318,13 @@ export const baseLessonTranslations: Record<
       contrastOther: "6 in total = 6 en todo el trayecto",
       diagramCaption: "Tres horas, seis kilómetros en cada una",
       diagramValues: ["6 + 6 + 6", "6 × 3", "18 km"],
-      transferSupport: "Corre 4 kilómetros cada hora durante 5 horas. ¿Cuánto recorre?",
-      transferExplanation: "4 × 5 = 20 kilómetros en cinco horas.",
+      transferSupport: "Recorre 20 kilómetros en total en 5 horas, a ritmo constante. ¿Cuánto recorre en una hora?",
+      transferExplanation: "20 ÷ 5 = 4 kilómetros. «In total» es todo el recorrido, así que se divide para hallar una hora.",
     },
     zh: {
       title: "每小时的速度",
       answerLabels: ["18 公里", "9 公里", "2 公里"],
-      transferAnswerLabels: ["20 公里", "9 公里", "1 公里"],
+      transferAnswerLabels: ["4 公里", "100 公里", "20 公里"],
       meaningPrompt: "“6 kilometers per hour” 是什么意思？",
       meanings: [
         { id: "repeat", text: "每小时走 6 公里" },
@@ -337,8 +337,8 @@ export const baseLessonTranslations: Record<
       contrastOther: "6 in total = 全程共 6 公里",
       diagramCaption: "三小时，每小时六公里",
       diagramValues: ["6 + 6 + 6", "6 × 3", "18 公里"],
-      transferSupport: "跑者每小时跑 4 公里，持续 5 小时。总共跑了多远？",
-      transferExplanation: "4 × 5 = 20 公里。",
+      transferSupport: "跑者以稳定速度在 5 小时内一共跑了 20 公里。每小时跑多远？",
+      transferExplanation: "20 ÷ 5 = 4 公里。“In total” 是整段路程，所以要除以 5 得到每小时的距离。",
     },
   },
 };

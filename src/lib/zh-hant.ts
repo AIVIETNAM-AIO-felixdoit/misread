@@ -25,7 +25,7 @@ export const zhHantUi = {
   "resultHint": "兩道檢查題幫助我們建議你練習的內容。",
   "resultCorrectHint": "片語和圖示說明你的答案為什麼正確。",
   "transfer": "試試新題",
-  "transferHint": "把剛學到的知識用在新題上。",
+  "transferHint": "仔細讀：這道題用了一個看起來相似的短語。",
   "complete": "課程完成",
   "completeHint": "學習進度已儲存。",
   "masteredTitle": "你做到了！",

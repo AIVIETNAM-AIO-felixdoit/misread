@@ -167,7 +167,7 @@ test("transfer is mastered on a correct answer or explored after two misses", ()
   assert.ok(secondTry.explanation.zh);
   assert.ok(secondTry.explanation["zh-Hant"]);
 
-  const secondMiss = gradeTransfer(lesson, "2", firstTry.attempts);
+  const secondMiss = gradeTransfer(lesson, "14", firstTry.attempts);
   assert.equal(secondMiss.completed, true);
   assert.equal(secondMiss.mastered, false);
   assert.equal(secondMiss.correctAnswerId, "10");

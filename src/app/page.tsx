@@ -57,7 +57,7 @@ const ui = {
     resultHint: "Your two checks help us suggest what to practice.",
     resultCorrectHint: "The phrase and diagram show why your answer works.",
     transfer: "Try a new one",
-    transferHint: "Use what you learned on a fresh question.",
+    transferHint: "Read closely: this question uses a look-alike phrase.",
     complete: "Lesson complete",
     completeHint: "Your progress has been saved.",
     masteredTitle: "You got it!",
@@ -140,7 +140,7 @@ const ui = {
     resultHint: "Hai câu kiểm tra giúp gợi ý phần bạn nên ôn.",
     resultCorrectHint: "Cụm từ và sơ đồ cho thấy vì sao đáp án của bạn đúng.",
     transfer: "Thử bài mới",
-    transferHint: "Dùng điều vừa học vào một câu hỏi mới.",
+    transferHint: "Đọc kỹ: câu này dùng một cụm từ trông gần giống.",
     complete: "Hoàn thành bài học",
     completeHint: "Tiến độ của bạn đã được lưu.",
     masteredTitle: "Bạn đã làm đúng!",
@@ -358,13 +358,27 @@ function DiagramValue({ value, language }: { value: string; language: Language }
   );
 }
 
+/** Stable per-question order so the right answer is not always first. */
+function orderChoices(choices: Choice[], seed: string): Choice[] {
+  const rank = (id: string) => {
+    let hash = 2166136261;
+    for (const char of `${seed}:${id}`) {
+      hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+    }
+    return hash >>> 0;
+  };
+  return [...choices].sort((a, b) => rank(a.id) - rank(b.id));
+}
+
 function Choices({
   choices,
+  seed,
   selected,
   choose,
   label,
 }: {
   choices: Choice[];
+  seed: string;
   selected: string | null;
   choose: (value: string) => void;
   label: string;
@@ -372,7 +386,7 @@ function Choices({
   return (
     <fieldset className="choices">
       <legend className="sr-only">{label}</legend>
-      {choices.map((choice, index) => (
+      {orderChoices(choices, seed).map((choice, index) => (
         <label
           key={choice.id}
           className={`choice ${selected === choice.id ? "selected" : ""}`}
@@ -782,6 +796,7 @@ export default function Home() {
                   </div>
                   <Choices
                     choices={answerChoices}
+                    seed={`${lesson.id}:question`}
                     selected={answer}
                     choose={setAnswer}
                     label={t.question}
@@ -799,6 +814,7 @@ export default function Home() {
                   </p>
                   <Choices
                     choices={lesson.meanings[language] ?? lesson.meanings.en}
+                    seed={`${lesson.id}:meaning`}
                     selected={meaning}
                     choose={setMeaning}
                     label={t.meaning}
@@ -813,6 +829,7 @@ export default function Home() {
                   </div>
                   <Choices
                     choices={lesson.mathAnswers}
+                    seed={`${lesson.id}:math`}
                     selected={math}
                     choose={setMath}
                     label={t.math}
@@ -993,6 +1010,7 @@ export default function Home() {
                   </details>
                   <Choices
                     choices={transferChoices}
+                    seed={`${lesson.id}:transfer`}
                     selected={transfer}
                     choose={setTransfer}
                     label={t.transfer}
@@ -1085,7 +1103,6 @@ export default function Home() {
                 </p>
               )}
             </div>
-            <p className="lesson-footer">{t.learning}</p>
           </section>
         ) : null}
         <footer className="site-footer">
