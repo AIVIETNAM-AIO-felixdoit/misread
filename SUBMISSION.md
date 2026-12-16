@@ -14,9 +14,9 @@ In a word problem, “raised **by** $5” and “raised **to** $5” describe di
 
 ## What we built
 
-Misread is a responsive web app with three short lessons covering `raised by`, `twice as many`, and `at least`. Each lesson has an original question, a meaning check, a calculation check, bilingual and visual feedback, and a transfer question. It supports keyboard navigation, larger explanatory text, optional spoken English questions, and local progress without a learner account.
+Misread is a responsive web app with eight short lessons covering phrases such as `raised by`, `twice as many`, `at least`, `each`, `shared equally`, `more than`, `fewer than`, and `per hour`. Each lesson has an original question, a meaning check, a calculation check, bilingual and visual feedback, and a transfer question. It supports keyboard navigation, larger explanatory text, optional spoken English questions, and anonymous progress stored by a small backend.
 
-The lesson engine is deliberately curated and deterministic. It does not claim to diagnose a student's ability with certainty. A future version could expand the lesson library and evaluate the feedback with students and teachers.
+The lesson engine is deliberately curated and deterministic. It does not claim to diagnose a student's ability with certainty. A future version could evaluate the feedback with students and teachers.
 
 ## Suggested 3-minute video
 

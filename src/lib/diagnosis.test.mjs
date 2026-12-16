@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { diagnose } from "./diagnosis.ts";
-import { lessons } from "./lessons.ts";
+import { lessons, publicLesson } from "../server/lessons.ts";
+import { gradeAssessment, validAnswers } from "../server/grading.ts";
+import { randomUUID } from "node:crypto";
 
 test("the two checks never infer a language gap from the first answer alone", () => {
   assert.equal(diagnose(false, true), "language");
@@ -38,4 +40,147 @@ test("every lesson has a valid answer for each step", () => {
         lesson.diagram.emphasisIndex < lesson.diagram.values.length,
     );
   }
+});
+
+test("public lessons do not reveal grading keys", () => {
+  for (const lesson of lessons) {
+    const publicData = publicLesson(lesson);
+    assert.equal("correctAnswer" in publicData, false);
+    assert.equal("correctMeaning" in publicData, false);
+    assert.equal("correctMath" in publicData, false);
+    assert.equal("simpleEnglish" in publicData, false);
+    assert.equal("diagram" in publicData, false);
+    assert.equal("correct" in publicData.transfer, false);
+    assert.equal("explanation" in publicData.transfer, false);
+  }
+});
+
+test("the curated catalog is complete and bilingual", () => {
+  assert.ok(lessons.length >= 8);
+  assert.equal(
+    new Set(lessons.map((lesson) => lesson.id)).size,
+    lessons.length,
+  );
+  for (const lesson of lessons) {
+    for (const choices of [
+      lesson.answers,
+      lesson.mathAnswers,
+      lesson.transfer.answers,
+    ]) {
+      assert.equal(
+        new Set(choices.map((choice) => choice.id)).size,
+        choices.length,
+      );
+      assert.ok(choices.every((choice) => choice.text.trim().length > 0));
+    }
+    assert.deepEqual(
+      lesson.meanings.en.map((choice) => choice.id),
+      lesson.meanings.vi.map((choice) => choice.id),
+    );
+    for (const language of ["en", "vi"]) {
+      assert.ok(lesson.title[language].trim());
+      assert.ok(lesson.meaningPrompt[language].trim());
+      assert.ok(lesson.mathPrompt[language].trim());
+      assert.ok(lesson.diagram.caption[language].trim());
+      assert.ok(lesson.transfer.explanation[language].trim());
+    }
+  }
+});
+
+test("server grading distinguishes all outcomes", () => {
+  const lesson = lessons[0];
+  assert.equal(
+    validAnswers(lesson, { answerId: "invalid", meaningId: "to", mathId: "8" }),
+    false,
+  );
+  const scenarios = [
+    [{ answerId: "5", meaningId: "to", mathId: "8" }, "language"],
+    [{ answerId: "5", meaningId: "add", mathId: "5" }, "math"],
+    [{ answerId: "5", meaningId: "to", mathId: "5" }, "both"],
+    [{ answerId: "5", meaningId: "add", mathId: "8" }, "uncertain"],
+    [{ answerId: "8", meaningId: "add", mathId: "8" }, "correct"],
+  ];
+  for (const [answers, expected] of scenarios) {
+    assert.equal(
+      gradeAssessment(lesson, answers, randomUUID()).diagnosis,
+      expected,
+    );
+  }
+});
+
+test("anonymous progress is saved only for the matching learner", async () => {
+  process.env.MISREAD_DB_PATH = ":memory:";
+  const { completedLessons, masteredLessons, saveAssessment, saveTransfer } =
+    await import("../server/db.ts");
+  const learnerId = randomUUID();
+  const otherLearner = randomUUID();
+  const lesson = lessons[0];
+  const answers = { answerId: "5", meaningId: "to", mathId: "8" };
+  const assessment = gradeAssessment(lesson, answers, randomUUID());
+  saveAssessment({ learnerId, lesson, ...answers, assessment });
+  assert.deepEqual(completedLessons(learnerId), []);
+  assert.equal(
+    saveTransfer({
+      attemptId: assessment.attemptId,
+      learnerId: otherLearner,
+      lesson,
+      choiceId: "10",
+    }),
+    null,
+  );
+  assert.equal(
+    saveTransfer({
+      attemptId: assessment.attemptId,
+      learnerId,
+      lesson,
+      choiceId: "6",
+    }).completed,
+    false,
+  );
+  const result = saveTransfer({
+    attemptId: assessment.attemptId,
+    learnerId,
+    lesson,
+    choiceId: "10",
+  });
+  assert.equal(result.completed, true);
+  assert.equal(result.mastered, true);
+  assert.deepEqual(completedLessons(learnerId), [lesson.id]);
+  assert.deepEqual(masteredLessons(learnerId), [lesson.id]);
+  assert.deepEqual(completedLessons(otherLearner), []);
+
+  const secondLesson = lessons[1];
+  const secondAnswers = { answerId: "6", meaningId: "add", mathId: "8" };
+  const secondAssessment = gradeAssessment(
+    secondLesson,
+    secondAnswers,
+    randomUUID(),
+  );
+  saveAssessment({
+    learnerId,
+    lesson: secondLesson,
+    ...secondAnswers,
+    assessment: secondAssessment,
+  });
+  const firstTry = saveTransfer({
+    attemptId: secondAssessment.attemptId,
+    learnerId,
+    lesson: secondLesson,
+    choiceId: "7",
+  });
+  const secondTry = saveTransfer({
+    attemptId: secondAssessment.attemptId,
+    learnerId,
+    lesson: secondLesson,
+    choiceId: "3",
+  });
+  assert.equal(firstTry.completed, false);
+  assert.equal(secondTry.completed, true);
+  assert.equal(secondTry.mastered, false);
+  assert.equal(secondTry.correctAnswerId, "10");
+  assert.deepEqual(
+    completedLessons(learnerId).sort(),
+    [lesson.id, secondLesson.id].sort(),
+  );
+  assert.deepEqual(masteredLessons(learnerId), [lesson.id]);
 });

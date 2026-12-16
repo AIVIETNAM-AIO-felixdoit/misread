@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { diagnose, type Diagnosis } from "@/lib/diagnosis";
-import {
-  lessons,
-  type Choice,
-  type Language,
-  type Lesson,
-} from "@/lib/lessons";
+import { useEffect, useState } from "react";
+import type { Diagnosis } from "@/lib/diagnosis";
+import type {
+  Assessment,
+  Choice,
+  Language,
+  PublicLesson,
+  TransferFeedback,
+} from "@/lib/lesson-types";
 
 type Step =
   | "question"
@@ -30,6 +31,12 @@ const ui = {
     how1: "Solve a word problem",
     how2: "Check meaning and math",
     how3: "Learn, then try again",
+    libraryTitle: "Explore the word library.",
+    libraryIntro:
+      "Eight short lessons, each built around one phrase that changes the math.",
+    openLesson: "Open lesson",
+    masteredBadge: "Mastered",
+    exploredBadge: "Explored",
     lesson: "LESSON",
     question: "Read the question",
     questionHint:
@@ -43,8 +50,13 @@ const ui = {
     resultCorrectHint: "The phrase and diagram show why your answer works.",
     transfer: "Try a new one",
     transferHint: "Use what you learned on a fresh question.",
-    complete: "Nicely done!",
-    completeHint: "You checked the words, the math, and a new example.",
+    complete: "Lesson complete",
+    completeHint: "Your progress has been saved.",
+    masteredTitle: "You got it!",
+    masteredHint: "You used the key phrase correctly in a new question.",
+    exploredTitle: "Keep practicing this phrase.",
+    exploredHint:
+      "You saw the answer after two tries. Come back and try it again later.",
     listen: "Listen to the question",
     back: "Back",
     continue: "Continue",
@@ -75,6 +87,9 @@ const ui = {
     wordNotice: "THE WORD TO NOTICE",
     changesAction: "changes the action",
     newEnglishProblem: "ONE MORE ENGLISH WORD PROBLEM",
+    loadError: "Lessons could not load. Please reload the page.",
+    saveError: "Your answer could not be saved. Please try again.",
+    checking: "Checking...",
   },
   vi: {
     tagline: "HỌC TOÁN TIẾNG ANH DỄ HIỂU HƠN",
@@ -88,6 +103,12 @@ const ui = {
     how1: "Làm bài toán có lời văn",
     how2: "Kiểm tra cách hiểu và phép tính",
     how3: "Học rồi thử lại",
+    libraryTitle: "Khám phá thư viện từ khóa.",
+    libraryIntro:
+      "Tám bài học ngắn, mỗi bài tập trung vào một cụm từ làm thay đổi phép tính.",
+    openLesson: "Mở bài học",
+    masteredBadge: "Đã làm đúng",
+    exploredBadge: "Đã học",
     lesson: "BÀI",
     question: "Đọc đề bài",
     questionHint: "Chọn đáp án bạn nghĩ đúng. Chưa chắc cũng không sao.",
@@ -101,7 +122,12 @@ const ui = {
     transfer: "Thử bài mới",
     transferHint: "Dùng điều vừa học vào một câu hỏi mới.",
     complete: "Hoàn thành bài học",
-    completeHint: "Bạn đã xem lại câu chữ, phép tính và thử bài mới.",
+    completeHint: "Tiến độ của bạn đã được lưu.",
+    masteredTitle: "Bạn đã làm đúng!",
+    masteredHint: "Bạn dùng đúng cụm từ trong một câu hỏi mới.",
+    exploredTitle: "Hãy luyện thêm cụm từ này.",
+    exploredHint:
+      "Bạn đã xem đáp án sau hai lần thử. Hãy quay lại làm bài này sau.",
     listen: "Nghe đề bài",
     back: "Quay lại",
     continue: "Tiếp tục",
@@ -132,6 +158,9 @@ const ui = {
     wordNotice: "CỤM TỪ CẦN CHÚ Ý",
     changesAction: "làm thay đổi phép tính",
     newEnglishProblem: "THÊM MỘT ĐỀ TOÁN TIẾNG ANH",
+    loadError: "Không tải được bài học. Hãy tải lại trang.",
+    saveError: "Chưa lưu được câu trả lời. Hãy thử lại.",
+    checking: "Đang kiểm tra...",
   },
 } as const;
 
@@ -245,27 +274,31 @@ function Choices({
   label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="choices">
+    <fieldset className="choices">
+      <legend className="sr-only">{label}</legend>
       {choices.map((choice, index) => (
-        <button
-          type="button"
+        <label
           key={choice.id}
-          onClick={() => choose(choice.id)}
-          aria-pressed={selected === choice.id}
           className={`choice ${selected === choice.id ? "selected" : ""}`}
         >
           <span className="choice-letter">
             {String.fromCharCode(65 + index)}
           </span>
           <span>{choice.text}</span>
-          <span className="choice-radio" aria-hidden="true" />
-        </button>
+          <input
+            type="radio"
+            name={label}
+            value={choice.id}
+            checked={selected === choice.id}
+            onChange={() => choose(choice.id)}
+          />
+        </label>
       ))}
-    </div>
+    </fieldset>
   );
 }
 
-function Prompt({ lesson }: { lesson: Lesson }) {
+function Prompt({ lesson }: { lesson: PublicLesson }) {
   const index = lesson.prompt.indexOf(lesson.keyword);
   return (
     <p className="problem-text" lang="en">
@@ -277,6 +310,25 @@ function Prompt({ lesson }: { lesson: Lesson }) {
 }
 
 export default function Home() {
+  const [lessons, setLessons] = useState<PublicLesson[]>([]);
+  const [learnerId] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const saved = localStorage.getItem("misread-learner-id");
+      if (
+        saved &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+          saved,
+        )
+      )
+        return saved;
+      const id = crypto.randomUUID();
+      localStorage.setItem("misread-learner-id", id);
+      return id;
+    } catch {
+      return crypto.randomUUID();
+    }
+  });
   const [language, setLanguage] = useState<Language>("en");
   const [large, setLarge] = useState(false);
   const [started, setStarted] = useState(false);
@@ -286,35 +338,68 @@ export default function Home() {
   const [meaning, setMeaning] = useState<string | null>(null);
   const [math, setMath] = useState<string | null>(null);
   const [transfer, setTransfer] = useState<string | null>(null);
-  const [attempts, setAttempts] = useState(0);
-  const [completed, setCompleted] = useState<number[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const value: unknown = JSON.parse(
-        localStorage.getItem("misread-lessons") || "[]",
-      );
-      return Array.isArray(value)
-        ? value.filter(
-            (n): n is number =>
-              Number.isInteger(n) && n >= 0 && n < lessons.length,
-          )
-        : [];
-    } catch {
-      return [];
-    }
-  });
+  const [grade, setGrade] = useState<Assessment | null>(null);
+  const [transferFeedback, setTransferFeedback] =
+    useState<TransferFeedback | null>(null);
+  const [checkedTransfer, setCheckedTransfer] = useState<string | null>(null);
+  const [completed, setCompleted] = useState<string[]>([]);
+  const [mastered, setMastered] = useState<string[]>([]);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<"" | "load" | "save">("");
   const [audioMessage, setAudioMessage] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/lessons", { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("Lessons unavailable");
+        return response.json() as Promise<{ lessons: PublicLesson[] }>;
+      })
+      .then((data) => {
+        if (!Array.isArray(data.lessons) || data.lessons.length === 0)
+          throw new Error("Empty catalog");
+        setLessons(data.lessons);
+      })
+      .catch((cause: unknown) => {
+        if (cause instanceof Error && cause.name !== "AbortError")
+          setError("load");
+      });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!learnerId) return;
+    const controller = new AbortController();
+    fetch(`/api/attempts?learnerId=${learnerId}`, { signal: controller.signal })
+      .then(
+        (response) =>
+          response.json() as Promise<{
+            completedLessonIds?: string[];
+            masteredLessonIds?: string[];
+          }>,
+      )
+      .then((data) => {
+        setCompleted(data.completedLessonIds ?? []);
+        setMastered(data.masteredLessonIds ?? []);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [learnerId]);
 
   const t = ui[language];
   const lesson = lessons[lessonIndex];
-  const firstCorrect = answer === lesson.correctAnswer;
-  const diagnosis: Diagnosis = firstCorrect
-    ? "correct"
-    : diagnose(meaning === lesson.correctMeaning, math === lesson.correctMath);
+  const firstCorrect = grade?.originalCorrect ?? false;
+  const diagnosis = grade?.diagnosis ?? "uncertain";
   const assessment = feedback[diagnosis][language];
-  const sequence: Step[] = firstCorrect
-    ? ["question", "result", "transfer", "complete"]
-    : ["question", "meaning", "math", "result", "transfer", "complete"];
+  const explanation = grade?.explanation;
+  const sequence: Step[] = [
+    "question",
+    "meaning",
+    "math",
+    "result",
+    "transfer",
+    "complete",
+  ];
   const stepNumber = sequence.indexOf(step) + 1;
 
   function speak(text: string) {
@@ -338,26 +423,75 @@ export default function Home() {
     setMeaning(null);
     setMath(null);
     setTransfer(null);
-    setAttempts(0);
+    setGrade(null);
+    setTransferFeedback(null);
+    setCheckedTransfer(null);
+    setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function advance() {
-    if (step === "question") setStep(firstCorrect ? "result" : "meaning");
+  async function advance() {
+    if (step === "question") setStep("meaning");
     else if (step === "meaning") setStep("math");
-    else if (step === "math") setStep("result");
-    else if (step === "result") setStep("transfer");
+    else if (step === "math") {
+      if (!lesson || !learnerId || !answer || !meaning || !math) return;
+      setPending(true);
+      setError("");
+      try {
+        const response = await fetch("/api/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            learnerId,
+            lessonId: lesson.id,
+            answerId: answer,
+            meaningId: meaning,
+            mathId: math,
+          }),
+        });
+        if (!response.ok) throw new Error("Assessment failed");
+        setGrade((await response.json()) as Assessment);
+        setStep("result");
+      } catch {
+        setError("save");
+      } finally {
+        setPending(false);
+      }
+    } else if (step === "result") setStep("transfer");
     else if (step === "transfer") {
-      if (transfer === lesson.transfer.correct || attempts >= 2) {
-        const next = [...new Set([...completed, lessonIndex])];
-        setCompleted(next);
-        try {
-          localStorage.setItem("misread-lessons", JSON.stringify(next));
-        } catch {
-          /* Optional progress storage. */
-        }
+      if (transferFeedback?.completed && !transferFeedback.correct) {
         setStep("complete");
-      } else setAttempts((n) => n + 1);
+      } else {
+        if (!lesson || !learnerId || !grade || !transfer) return;
+        setPending(true);
+        setError("");
+        try {
+          const response = await fetch(`/api/attempts/${grade.attemptId}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              learnerId,
+              lessonId: lesson.id,
+              choiceId: transfer,
+            }),
+          });
+          if (!response.ok) throw new Error("Transfer failed");
+          const result = (await response.json()) as TransferFeedback;
+          setTransferFeedback(result);
+          setCheckedTransfer(transfer);
+          if (result.completed) {
+            setCompleted((previous) => [...new Set([...previous, lesson.id])]);
+            if (result.correct) {
+              setMastered((previous) => [...new Set([...previous, lesson.id])]);
+              setStep("complete");
+            }
+          }
+        } catch {
+          setError("save");
+        } finally {
+          setPending(false);
+        }
+      }
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -371,7 +505,8 @@ export default function Home() {
     (step === "question" && answer !== null) ||
     (step === "meaning" && meaning !== null) ||
     (step === "math" && math !== null) ||
-    (step === "transfer" && transfer !== null);
+    (step === "transfer" &&
+      (transfer !== null || Boolean(transferFeedback?.completed)));
 
   return (
     <main lang={language} className={large ? "site large-text" : "site"}>
@@ -437,6 +572,7 @@ export default function Home() {
                 <button
                   className="primary-button hero-button"
                   type="button"
+                  disabled={lessons.length === 0 || !learnerId}
                   onClick={() => {
                     reset(0);
                     setStarted(true);
@@ -446,6 +582,11 @@ export default function Home() {
                   <Arrow />
                 </button>
                 <p className="micro-copy">{t.noAccount}</p>
+                {error === "load" && (
+                  <p role="alert" className="api-error">
+                    {t.loadError}
+                  </p>
+                )}
               </div>
               <div className="hero-art" aria-hidden="true">
                 <span className="art-star art-star-one">✳</span>
@@ -511,8 +652,47 @@ export default function Home() {
                 </div>
               </div>
             </section>
+            <section
+              className="library-section"
+              aria-labelledby="library-heading"
+            >
+              <div className="section-heading">
+                <span className="section-kicker">02 / WORD LIBRARY</span>
+                <h2 id="library-heading">{t.libraryTitle}</h2>
+                <p>{t.libraryIntro}</p>
+              </div>
+              <div className="library-grid">
+                {lessons.map((item, index) => (
+                  <button
+                    type="button"
+                    className="library-card"
+                    key={item.id}
+                    onClick={() => {
+                      reset(index);
+                      setStarted(true);
+                    }}
+                  >
+                    <span className="library-card-top">
+                      <span>{String(index + 1).padStart(2, "0")}</span>
+                      {mastered.includes(item.id) ? (
+                        <span className="library-badge mastered">
+                          ✓ {t.masteredBadge}
+                        </span>
+                      ) : completed.includes(item.id) ? (
+                        <span className="library-badge">{t.exploredBadge}</span>
+                      ) : null}
+                    </span>
+                    <strong>{item.title[language]}</strong>
+                    <span className="library-keyword">{item.keyword}</span>
+                    <span className="library-open">
+                      {t.openLesson} <Arrow />
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
           </>
-        ) : (
+        ) : lesson ? (
           <section className="lesson-shell">
             <div className="lesson-topline">
               <span>
@@ -640,7 +820,7 @@ export default function Home() {
                       <strong>
                         {
                           lesson.answers.find(
-                            (x) => x.id === lesson.correctAnswer,
+                            (x) => x.id === grade?.correctAnswerId,
                           )?.text
                         }
                       </strong>
@@ -650,17 +830,13 @@ export default function Home() {
                         <div>
                           <span>{t.meaningCheck}</span>
                           <strong>
-                            {meaning === lesson.correctMeaning
-                              ? t.correct
-                              : t.needsLook}
+                            {grade?.meaningCorrect ? t.correct : t.needsLook}
                           </strong>
                         </div>
                         <div>
                           <span>{t.mathCheck}</span>
                           <strong>
-                            {math === lesson.correctMath
-                              ? t.correct
-                              : t.needsLook}
+                            {grade?.mathCorrect ? t.correct : t.needsLook}
                           </strong>
                         </div>
                       </>
@@ -676,11 +852,11 @@ export default function Home() {
                   <div className="language-grid">
                     <div>
                       <span className="block-kicker">{t.simple}</span>
-                      <p>{lesson.simpleEnglish}</p>
+                      <p>{explanation?.simpleEnglish}</p>
                     </div>
                     <div>
                       <span className="block-kicker">{t.vietnamese}</span>
-                      <p lang="vi">{lesson.vietnamese}</p>
+                      <p lang="vi">{explanation?.vietnamese}</p>
                     </div>
                   </div>
                   <div className="comparison">
@@ -688,32 +864,34 @@ export default function Home() {
                     <div className="comparison-grid">
                       <div>
                         <strong>{lesson.keyword}</strong>
-                        <p>{lesson.contrast.this[language]}</p>
+                        <p>{explanation?.contrast.this[language]}</p>
                       </div>
                       <div>
-                        <strong>{lesson.contrast.term}</strong>
-                        <p>{lesson.contrast.other[language]}</p>
+                        <strong>{explanation?.contrast.term}</strong>
+                        <p>{explanation?.contrast.other[language]}</p>
                       </div>
                     </div>
                   </div>
                   <div className="diagram">
                     <span className="block-kicker">{t.diagram}</span>
                     <div className="diagram-values">
-                      {lesson.diagram.values.map((item, i) => (
+                      {explanation?.diagram.values.map((item, i) => (
                         <span
                           className={
-                            i === lesson.diagram.emphasisIndex ? "emphasis" : ""
+                            i === explanation.diagram.emphasisIndex
+                              ? "emphasis"
+                              : ""
                           }
                           key={`${item}-${i}`}
                         >
                           {item}
-                          {i < lesson.diagram.values.length - 1 && (
+                          {i < explanation.diagram.values.length - 1 && (
                             <b aria-hidden="true">→</b>
                           )}
                         </span>
                       ))}
                     </div>
-                    <p>{lesson.diagram.caption[language]}</p>
+                    <p>{explanation?.diagram.caption[language]}</p>
                   </div>
                   <div className="practice-note">
                     <span>✳</span>
@@ -746,27 +924,51 @@ export default function Home() {
                     choose={setTransfer}
                     label={t.transfer}
                   />
-                  {attempts > 0 && (
-                    <div className="transfer-feedback" role="status">
-                      <strong>
-                        {transfer === lesson.transfer.correct
-                          ? t.yes
-                          : attempts >= 2
-                            ? t.reveal
-                            : t.tryAgain}
-                      </strong>
-                      {attempts >= 2 && (
-                        <p>{lesson.transfer.explanation[language]}</p>
-                      )}
-                    </div>
-                  )}
+                  {transferFeedback &&
+                    (checkedTransfer === transfer ||
+                      transferFeedback.completed) && (
+                      <div className="transfer-feedback" role="status">
+                        <strong>
+                          {transferFeedback.correct
+                            ? t.yes
+                            : transferFeedback.completed
+                              ? t.reveal
+                              : t.tryAgain}
+                        </strong>
+                        {transferFeedback.completed && (
+                          <>
+                            <p>
+                              <strong>
+                                {t.correctAnswer}:{" "}
+                                {
+                                  lesson.transfer.answers.find(
+                                    (choice) =>
+                                      choice.id ===
+                                      transferFeedback.correctAnswerId,
+                                  )?.text
+                                }
+                              </strong>
+                            </p>
+                            <p>{transferFeedback.explanation?.[language]}</p>
+                          </>
+                        )}
+                      </div>
+                    )}
                 </div>
               )}
               {step === "complete" && (
                 <div className="complete-content">
                   <span className="complete-icon">✳</span>
-                  <h2>{t.complete}</h2>
-                  <p>{t.completeHint}</p>
+                  <h2>
+                    {transferFeedback?.mastered
+                      ? t.masteredTitle
+                      : t.exploredTitle}
+                  </h2>
+                  <p>
+                    {transferFeedback?.mastered
+                      ? t.masteredHint
+                      : t.exploredHint}
+                  </p>
                   <div className="complete-count">
                     <strong>{completed.length}</strong>
                     <span>{t.explored}</span>
@@ -792,20 +994,31 @@ export default function Home() {
                   <button
                     className="primary-button"
                     type="button"
-                    disabled={!canContinue}
+                    disabled={!canContinue || pending}
                     onClick={advance}
                   >
-                    {step === "math"
-                      ? t.feedback
-                      : step === "result"
-                        ? t.newQuestion
-                        : t.continue}
+                    {pending
+                      ? t.checking
+                      : step === "math"
+                        ? t.feedback
+                        : step === "result"
+                          ? t.newQuestion
+                          : t.continue}
                     <Arrow />
                   </button>
                 )}
               </div>
+              {error === "save" && (
+                <p role="alert" className="api-error">
+                  {t.saveError}
+                </p>
+              )}
             </div>
             <p className="lesson-footer">{t.learning}</p>
+          </section>
+        ) : (
+          <section className="lesson-shell" aria-live="polite">
+            {error === "load" ? t.loadError : t.checking}
           </section>
         )}
         <footer className="site-footer">
