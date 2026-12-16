@@ -20,7 +20,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Be Vietnam Pro", Arial, Helvetica, sans-serif;
 }
 button {
   font: inherit;
@@ -42,7 +42,16 @@ mark {
 }
 .site {
   min-height: 100dvh;
-  overflow: hidden;
+  overflow-x: clip;
+}
+.site:lang(zh) {
+  font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+.site:lang(zh-Hant) {
+  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+}
+.site [lang="en"] {
+  font-family: "Be Vietnam Pro", Arial, Helvetica, sans-serif;
 }
 .site.large-text {
   font-size: 1.15rem;
@@ -166,13 +175,17 @@ mark {
 .hero h1 {
   margin: 23px 0 25px;
   font-size: clamp(3.6rem, 5.3vw, 5.65rem);
-  letter-spacing: -0.082em;
-  line-height: 1.075;
+  letter-spacing: -0.045em;
+  line-height: 1.16;
   font-weight: 800;
 }
 .hero h1 em {
   color: var(--purple);
   font-style: normal;
+}
+.site:lang(zh) .hero h1,
+.site:lang(zh-Hant) .hero h1 {
+  letter-spacing: 0;
 }
 .hero-description {
   max-width: 490px;
@@ -375,7 +388,7 @@ mark {
 .section-heading h2 {
   margin: 10px 0 38px;
   font-size: clamp(1.7rem, 3vw, 2.35rem);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.025em;
 }
 .how-grid {
   display: grid;
@@ -574,8 +587,8 @@ mark {
 }
 .card-heading h1 {
   font-size: clamp(2rem, 3.3vw, 2.9rem);
-  letter-spacing: -0.06em;
-  line-height: 1.15;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
   margin: 0 0 10px;
 }
 .card-heading p {
@@ -1111,10 +1124,26 @@ mark {
     padding: 0 5%;
   }
   .hero {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    min-height: 0;
+  }
+  .hero-copy {
+    padding-bottom: 0;
   }
   .hero h1 {
-    font-size: clamp(3rem, 6vw, 4.2rem);
+    font-size: clamp(3rem, 8vw, 4.5rem);
+    max-width: 720px;
+  }
+  .hero-art {
+    height: 410px;
+  }
+  .hero-art::before {
+    width: min(75%, 390px);
+  }
+  .how-section {
+    margin-inline: -5vw;
+    padding-inline: 5vw;
   }
   .hero-card {
     padding: 21px;
@@ -1167,7 +1196,7 @@ mark {
     align-self: stretch;
   }
   .hero h1 {
-    font-size: clamp(2.9rem, 11vw, 4.3rem);
+    font-size: clamp(2.3rem, 10vw, 3.7rem);
     margin: 20px 0;
   }
   .hero-description {
@@ -1175,7 +1204,7 @@ mark {
   }
   .hero-art {
     width: 100%;
-    height: 390px;
+    height: 350px;
   }
   .hero-art::before {
     width: 75%;
@@ -1240,10 +1269,68 @@ mark {
     padding: 0 15px;
   }
   .site-footer {
-    min-height: 72px;
+    min-height: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 24px 0;
+  }
+}
+@media (max-width: 430px) {
+  .library-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .library-card {
+    min-height: 145px;
   }
 }
 @media (max-width: 390px) {
+  .site-shell {
+    padding-inline: 14px;
+  }
+  .topbar {
+    gap: 8px;
+  }
+  .brand {
+    gap: 6px;
+    font-size: 1.25rem;
+  }
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 1.25rem;
+  }
+  .top-actions {
+    gap: 6px;
+    min-width: 0;
+  }
+  .utility-button {
+    height: 36px;
+    min-width: 36px;
+    padding-inline: 7px;
+  }
+  .language-picker select {
+    height: 36px;
+    max-width: 112px;
+    padding-inline: 6px;
+    font-size: 0.75rem;
+  }
+  .how-section {
+    margin-inline: -14px;
+    padding-inline: 14px;
+  }
+  .lesson-actions {
+    gap: 8px;
+  }
+  .lesson-actions .primary-button {
+    gap: 6px;
+    padding-inline: 11px;
+    font-size: 0.8rem;
+  }
+  .back-button {
+    gap: 4px;
+    font-size: 0.82rem;
+  }
   .hero-card {
     padding: 17px;
   }

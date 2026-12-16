@@ -53,3 +53,5 @@ npm test
 npm run typecheck
 npm run build
 ```
+
+With the local server running and Chrome installed, `npm run check:responsive` checks the full lesson flow at four screen widths in all five support languages, including larger text. It does not record the screen.
