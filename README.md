@@ -17,7 +17,7 @@ Open <http://localhost:3000>. No account or API key is needed.
 
 1. Start the first lesson. For “raised **by** $5,” choose **$5** to model reading “by” as “to.”
 2. In the meaning check, choose “Change the price until it is $5.” In the math check, choose **8** for `3 + 5`.
-3. The feedback suggests a possible wording mix-up and shows `raised by` beside `raised to`. It does not claim certainty from one response.
+3. The feedback suggests a possible wording mix-up and shows `raised by` beside `raised to`. Switch between the two phrases in the interactive model: starting from $3, **raised by $5** ends at $8, while **raised to $5** ends at $5. It does not claim certainty from one response.
 4. Solve the transfer question. If needed, open its optional simpler English, support-language, and diagram hints. Open the word library for seven more lessons.
 
 Choose English, Vietnamese, Spanish, Simplified Chinese, or Traditional Chinese in the header. The English word problem stays in English so the reading skill is still tested; checks, answer choices, feedback, and hints use the selected support language. The choice is remembered on the device. The A+ button enlarges explanatory text, and the listen button reads English questions aloud when the browser supports speech synthesis. The flow uses native buttons and visible keyboard focus. No learner account is needed.
@@ -28,7 +28,7 @@ The eight curated lessons live in `src/server/lessons.ts`, with Spanish and Simp
 
 The browser creates a random learner ID and stores it locally. The backend stores that ID, answer choices, feedback category, transfer attempts, and timestamps in SQLite. It does not ask for names, email addresses, or accounts. The database is created at `.data/misread.sqlite` by default. Set `MISREAD_DB_PATH` to an absolute path on a **persistent writable disk** when hosting a long-running Node server. A deployment with an ephemeral filesystem will not retain progress.
 
-The app accepts up to two transfer answers. A correct answer marks the lesson mastered; after two incorrect answers it reveals the answer and marks the lesson explored.
+The app accepts up to two transfer answers. A correct answer marks the lesson mastered; after two incorrect answers it reveals the answer and marks the lesson explored. The interactive phrase switch in the first lesson is a teaching model and does not change the assessment result.
 
 ## How the diagnosis works
 

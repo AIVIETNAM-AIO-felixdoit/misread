@@ -882,6 +882,86 @@ mark {
   line-height: 1.4;
   margin: 8px 0 0;
 }
+.price-switch {
+  margin-top: 27px;
+  padding: 22px;
+  border: 1px solid #ded5ed;
+  border-radius: 12px;
+  background: #fcfaff;
+}
+.price-switch h3 {
+  margin: 10px 0 6px;
+  color: var(--purple-dark);
+  font-size: 1.2rem;
+}
+.price-switch > p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.price-switch-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.price-switch-options button {
+  padding: 11px 15px;
+  border: 1px solid #d7cbe5;
+  border-radius: 9px;
+  background: white;
+  color: var(--purple-dark);
+  cursor: pointer;
+  font: inherit;
+}
+.price-switch-options button.active {
+  border-color: var(--purple);
+  background: var(--purple);
+  color: white;
+}
+.price-switch-model {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 9px;
+  background: white;
+}
+.price-switch-bar {
+  display: flex;
+  width: 100%;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.price-switch-bar span {
+  display: grid;
+  place-items: center;
+  background: #d9c5f2;
+  color: #3b2460;
+  font-weight: 800;
+}
+.price-switch-bar span:last-child {
+  flex: 1;
+  background: #e8b849;
+  color: #3c2c0c;
+}
+.price-switch-equation {
+  margin-top: 14px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.price-switch-equation strong {
+  color: var(--purple);
+}
+.price-switch-model p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.price-switch-model .price-switch-meaning {
+  color: var(--purple-dark);
+  font-weight: 700;
+}
 .diagram {
   background: #f7f3fc;
   padding: 22px;

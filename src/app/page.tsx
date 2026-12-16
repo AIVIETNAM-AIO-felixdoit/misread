@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { PriceSwitch } from "./price-switch";
 import type { Diagnosis } from "@/lib/diagnosis";
 import { extraFeedback, extraUi } from "@/lib/extra-ui";
 import type {
@@ -946,6 +947,9 @@ export default function Home() {
                       </div>
                     </div>
                   </div>
+                  {lesson.id === "raised-by" && (
+                    <PriceSwitch language={language} />
+                  )}
                   <div className="diagram">
                     <span className="block-kicker">{t.diagram}</span>
                     <div className="diagram-values">
