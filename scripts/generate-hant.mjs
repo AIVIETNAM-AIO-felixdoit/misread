@@ -1,7 +1,7 @@
 import OpenCC from "opencc-js";
 import { writeFileSync } from "node:fs";
 import { extraUi, extraFeedback } from "../src/lib/extra-ui.ts";
-import { baseLessonTranslations } from "../src/server/lesson-translations.ts";
+import { baseLessonTranslations } from "../src/lib/lesson-translations.ts";
 
 const convert = OpenCC.Converter({ from: "cn", to: "twp" });
 
@@ -37,6 +37,6 @@ writeFileSync(
     `export const zhHantFeedback = ${JSON.stringify(feedback, null, 2)};\n`,
 );
 writeFileSync(
-  new URL("../src/server/zh-hant-lessons.ts", import.meta.url),
+  new URL("../src/lib/zh-hant-lessons.ts", import.meta.url),
   `export const zhHantLessons = ${JSON.stringify(lessons, null, 2)};\n`,
 );

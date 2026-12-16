@@ -9,6 +9,12 @@ let checked = 0;
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 
 async function check(page, width, language, step) {
+  if (language === "vi") {
+    await page.evaluate(async () => {
+      await document.fonts.load('800 32px "Be Vietnam Pro"', "Một từ có thể đổi");
+      await document.fonts.ready;
+    });
+  }
   const result = await page.evaluate(() => {
     const viewport = document.documentElement.clientWidth;
     const overflow = [...document.querySelectorAll("body *")]
@@ -56,6 +62,12 @@ try {
         deviceScaleFactor: 1,
       });
       const page = await context.newPage();
+      const apiRequests = [];
+      page.on("request", (request) => {
+        if (new URL(request.url()).pathname.startsWith("/api/")) {
+          apiRequests.push(request.url());
+        }
+      });
       try {
         await page.goto(baseUrl, { waitUntil: "networkidle" });
         await page.locator("select").selectOption(language);
@@ -81,6 +93,15 @@ try {
         await page.locator(".lesson-actions .primary-button").click();
         await page.locator(".complete-content").waitFor();
         await check(page, width, language, "complete");
+
+        await page.reload({ waitUntil: "networkidle" });
+        await page.locator(".library-card:first-child .mastered").waitFor();
+        if (await page.locator("select").inputValue() !== language) {
+          failures.push({ width, language, step: "saved language after reload" });
+        }
+        if (apiRequests.length) {
+          failures.push({ width, language, step: "unexpected API requests", apiRequests });
+        }
       } finally {
         await context.close();
       }
@@ -95,5 +116,5 @@ if (failures.length) {
   console.error(JSON.stringify(failures, null, 2));
   process.exitCode = 1;
 } else {
-  console.log(`Responsive checks passed: ${checked} screens across 5 languages and 4 widths.`);
+  console.log(`Responsive checks passed: ${checked} screens across 5 languages and 4 widths, with progress after reload and no API requests.`);
 }

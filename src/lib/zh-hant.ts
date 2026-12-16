@@ -64,7 +64,7 @@ export const zhHantUi = {
   "newEnglishProblem": "再做一道英文應用題",
   "transferSupport": "需要幫助？檢視簡單英語、中文和圖示",
   "loadError": "課程載入失敗，請重新整理頁面。",
-  "saveError": "無法儲存答案，請重試。",
+  "saveError": "無法在此裝置儲存學習進度。請檢查瀏覽器儲存設定。",
   "checking": "正在檢查……",
   "languageLabel": "輔助語言",
   "largeText": "切換大字模式",

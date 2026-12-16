@@ -59,7 +59,6 @@ export type PublicLesson = Omit<
 };
 
 export type Assessment = {
-  attemptId: string;
   diagnosis: "correct" | "language" | "math" | "both" | "uncertain";
   originalCorrect: boolean;
   meaningCorrect: boolean;

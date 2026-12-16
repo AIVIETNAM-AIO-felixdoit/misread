@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { diagnose } from "./diagnosis.ts";
-import { lessons, publicLesson } from "../server/lessons.ts";
-import { lessonTranslations } from "../server/lesson-translations.ts";
+import { lessons, publicLesson } from "./lessons.ts";
+import { lessonTranslations } from "./lesson-translations.ts";
 import { extraUi, extraFeedback } from "./extra-ui.ts";
-import { gradeAssessment, validAnswers } from "../server/grading.ts";
-import { randomUUID } from "node:crypto";
+import { gradeAssessment, gradeTransfer, validAnswers } from "./grading.ts";
+import { markProgress, parseProgress } from "./progress.ts";
 
 test("the two checks never infer a language gap from the first answer alone", () => {
   assert.equal(diagnose(false, true), "language");
@@ -48,7 +48,7 @@ test("every lesson has a valid answer for each step", () => {
   }
 });
 
-test("public lessons do not reveal grading keys", () => {
+test("display lessons omit grading keys", () => {
   for (const lesson of lessons) {
     const publicData = publicLesson(lesson);
     assert.equal("correctAnswer" in publicData, false);
@@ -126,7 +126,7 @@ test("the curated catalog is complete in five support languages", () => {
   assert.equal(lessonTranslations["raised-by"]["zh-Hant"].title, "價格變化");
 });
 
-test("server grading distinguishes all outcomes", () => {
+test("local grading distinguishes all outcomes", () => {
   const lesson = lessons[0];
   assert.equal(
     validAnswers(lesson, { answerId: "invalid", meaningId: "to", mathId: "8" }),
@@ -141,11 +141,11 @@ test("server grading distinguishes all outcomes", () => {
   ];
   for (const [answers, expected] of scenarios) {
     assert.equal(
-      gradeAssessment(lesson, answers, randomUUID()).diagnosis,
+      gradeAssessment(lesson, answers).diagnosis,
       expected,
     );
   }
-  const translated = gradeAssessment(lesson, scenarios[0][0], randomUUID());
+  const translated = gradeAssessment(lesson, scenarios[0][0]);
   assert.ok(translated.explanation.translations.es);
   assert.ok(translated.explanation.translations.zh);
   assert.ok(translated.explanation.translations["zh-Hant"]);
@@ -156,82 +156,33 @@ test("server grading distinguishes all outcomes", () => {
   );
 });
 
-test("anonymous progress is saved only for the matching learner", async () => {
-  process.env.MISREAD_DB_PATH = ":memory:";
-  const { completedLessons, masteredLessons, saveAssessment, saveTransfer } =
-    await import("../server/db.ts");
-  const learnerId = randomUUID();
-  const otherLearner = randomUUID();
+test("transfer is mastered on a correct answer or explored after two misses", () => {
   const lesson = lessons[0];
-  const answers = { answerId: "5", meaningId: "to", mathId: "8" };
-  const assessment = gradeAssessment(lesson, answers, randomUUID());
-  saveAssessment({ learnerId, lesson, ...answers, assessment });
-  assert.deepEqual(completedLessons(learnerId), []);
-  assert.equal(
-    saveTransfer({
-      attemptId: assessment.attemptId,
-      learnerId: otherLearner,
-      lesson,
-      choiceId: "10",
-    }),
-    null,
-  );
-  assert.equal(
-    saveTransfer({
-      attemptId: assessment.attemptId,
-      learnerId,
-      lesson,
-      choiceId: "6",
-    }).completed,
-    false,
-  );
-  const result = saveTransfer({
-    attemptId: assessment.attemptId,
-    learnerId,
-    lesson,
-    choiceId: "10",
-  });
-  assert.equal(result.completed, true);
-  assert.equal(result.mastered, true);
-  assert.ok(result.explanation.es);
-  assert.ok(result.explanation.zh);
-  assert.ok(result.explanation["zh-Hant"]);
-  assert.deepEqual(completedLessons(learnerId), [lesson.id]);
-  assert.deepEqual(masteredLessons(learnerId), [lesson.id]);
-  assert.deepEqual(completedLessons(otherLearner), []);
-
-  const secondLesson = lessons[1];
-  const secondAnswers = { answerId: "6", meaningId: "add", mathId: "8" };
-  const secondAssessment = gradeAssessment(
-    secondLesson,
-    secondAnswers,
-    randomUUID(),
-  );
-  saveAssessment({
-    learnerId,
-    lesson: secondLesson,
-    ...secondAnswers,
-    assessment: secondAssessment,
-  });
-  const firstTry = saveTransfer({
-    attemptId: secondAssessment.attemptId,
-    learnerId,
-    lesson: secondLesson,
-    choiceId: "7",
-  });
-  const secondTry = saveTransfer({
-    attemptId: secondAssessment.attemptId,
-    learnerId,
-    lesson: secondLesson,
-    choiceId: "3",
-  });
+  const firstTry = gradeTransfer(lesson, "6", 0);
   assert.equal(firstTry.completed, false);
+  const secondTry = gradeTransfer(lesson, "10", firstTry.attempts);
   assert.equal(secondTry.completed, true);
-  assert.equal(secondTry.mastered, false);
-  assert.equal(secondTry.correctAnswerId, "10");
+  assert.equal(secondTry.mastered, true);
+  assert.ok(secondTry.explanation.es);
+  assert.ok(secondTry.explanation.zh);
+  assert.ok(secondTry.explanation["zh-Hant"]);
+
+  const secondMiss = gradeTransfer(lesson, "2", firstTry.attempts);
+  assert.equal(secondMiss.completed, true);
+  assert.equal(secondMiss.mastered, false);
+  assert.equal(secondMiss.correctAnswerId, "10");
+});
+
+test("device progress keeps mastered lessons and ignores malformed data", () => {
+  const ids = lessons.map((lesson) => lesson.id);
+  const empty = parseProgress("not JSON", ids);
+  assert.deepEqual(empty, { completedLessonIds: [], masteredLessonIds: [] });
+  const explored = markProgress(empty, ids[0], false);
+  const mastered = markProgress(explored, ids[0], true);
+  assert.deepEqual(mastered.completedLessonIds, [ids[0]]);
+  assert.deepEqual(mastered.masteredLessonIds, [ids[0]]);
   assert.deepEqual(
-    completedLessons(learnerId).sort(),
-    [lesson.id, secondLesson.id].sort(),
+    parseProgress(JSON.stringify({ completedLessonIds: ["invalid"], masteredLessonIds: [ids[0]] }), ids),
+    mastered,
   );
-  assert.deepEqual(masteredLessons(learnerId), [lesson.id]);
 });

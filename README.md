@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:3000>. No account or API key is needed.
+Open <http://localhost:3000>, or try the [live demo](https://misread.vercel.app). No account or API key is needed.
 
 ## Demo flow
 
@@ -22,13 +22,17 @@ Open <http://localhost:3000>. No account or API key is needed.
 
 Choose English, Vietnamese, Spanish, Simplified Chinese, or Traditional Chinese in the header. The English word problem stays in English so the reading skill is still tested; checks, answer choices, feedback, and hints use the selected support language. The choice is remembered on the device. The A+ button enlarges explanatory text, and the listen button reads English questions aloud when the browser supports speech synthesis. The flow uses native buttons and visible keyboard focus. No learner account is needed.
 
-## Backend and data
+## Static app and data
 
-The eight curated lessons live in `src/server/lessons.ts`, with Spanish and Simplified Chinese support text in `src/server/lesson-translations.ts`. Traditional Chinese content is generated from the Simplified Chinese source with OpenCC and stored in the repository. After editing Simplified Chinese text, run `npm run generate:hant` and review the generated wording. The browser receives questions, answer choices, and optional transfer hints from `GET /api/lessons`; the answer keys and explanations stay on the server until the learner submits the meaning and math checks. `POST /api/attempts` validates all three choices, stores an attempt, and returns the suggested feedback in all supported languages. `PATCH /api/attempts/{id}` grades a transfer answer. `GET /api/attempts?learnerId={id}` restores explored and mastered lessons.
+The eight curated lessons live in `src/lib/lessons.ts`, with Spanish and Simplified Chinese support text in `src/lib/lesson-translations.ts`. Traditional Chinese content is generated from the Simplified Chinese source with OpenCC and stored in the repository. After editing Simplified Chinese text, run `npm run generate:hant` and review the generated wording. Lessons and deterministic grading rules are bundled into the static site. No backend, database, account, or external API is needed to run the app. Answer keys are available in the downloaded JavaScript, so this is a learning demo rather than a secure exam system.
 
-The browser creates a random learner ID and stores it locally. The backend stores that ID, answer choices, feedback category, transfer attempts, and timestamps in SQLite. It does not ask for names, email addresses, or accounts. The database is created at `.data/misread.sqlite` by default. Set `MISREAD_DB_PATH` to an absolute path on a **persistent writable disk** when hosting a long-running Node server. A deployment with an ephemeral filesystem will not retain progress.
+Explored and mastered lesson IDs are saved in the browser's local storage. Progress survives a reload on the same browser and device, but it does not sync across devices and is lost if browser storage is cleared. The app does not send answers or progress to a server.
 
 The app accepts up to two transfer answers. A correct answer marks the lesson mastered; after two incorrect answers it reveals the answer and marks the lesson explored. The interactive phrase switch in the first lesson is a teaching model and does not change the assessment result.
+
+## Deploy to Vercel
+
+Run `npm run build` to produce the static `out/` directory. Import this repository into Vercel as a Next.js project, or deploy from the CLI with `vercel deploy --prod`. The build uses Next.js static export and requires no environment variables, server functions, or database. If configuring Vercel manually, use `npm run build` as the build command and `out` as the output directory.
 
 ## How the diagnosis works
 

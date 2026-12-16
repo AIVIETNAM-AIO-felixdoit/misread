@@ -1,4 +1,4 @@
-import type { Lesson, PublicLesson } from "../lib/lesson-types";
+import type { Lesson, PublicLesson } from "./lesson-types";
 import { lessonTranslations } from "./lesson-translations.ts";
 
 export function publicLesson(lesson: Lesson): PublicLesson {

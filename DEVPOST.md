@@ -20,7 +20,7 @@ The current library contains eight curated phrase lessons. Support languages are
 
 ## How we built it
 
-The app uses Next.js, React, TypeScript, and CSS. Server routes validate the original answer, meaning check, math check, and transfer answer. Curated lesson data and deterministic rules make every result inspectable and usable without a paid AI API. Anonymous progress is stored in SQLite on a persistent Node host. OpenCC was used to create the initial Traditional Chinese draft, which needs human language review before claiming professional translation quality.
+The app uses Next.js, React, TypeScript, and CSS. Curated lesson data and deterministic rules grade answers in the browser, so the static site needs no backend or paid API. Explored and mastered lessons are saved in browser storage on the learner's device. OpenCC was used to create the initial Traditional Chinese draft, which needs human language review before claiming professional translation quality.
 
 ## Challenges
 
@@ -28,7 +28,7 @@ The main design challenge was giving useful feedback without pretending a few mu
 
 ## Accomplishments
 
-The working prototype covers the full path from a first answer to targeted feedback, an interactive phrase comparison, and a new question. The lesson catalog is available in five support languages, and progress survives a page reload on a host with persistent storage.
+The working prototype covers the full path from a first answer to targeted feedback, an interactive phrase comparison, and a new question. The lesson catalog is available in five support languages, and progress survives a page reload in the same browser.
 
 ## What we learned
 
@@ -40,7 +40,7 @@ We plan to test the explanations with students who learn math through English, r
 
 ## Tools, APIs, and AI models used
 
-- Next.js, React, TypeScript, Node.js, SQLite, CSS
+- Next.js, React, TypeScript, CSS
 - OpenCC for the Traditional Chinese draft
 - OpenAI Codex for coding assistance and review
 - Browser speech synthesis for optional spoken prompts
@@ -49,10 +49,10 @@ We plan to test the explanations with students who learn math through English, r
 ## Links and form fields to complete
 
 - Repository: https://github.com/AIVIETNAM-AIO-felixdoit/misread
-- Working demo: add a live URL only after testing it; the public repository satisfies the event's link requirement.
+- Working demo: https://misread.vercel.app
 - Demo video: upload a recording of the working app, no longer than three minutes, to YouTube or Vimeo and add its URL.
 - Ryze Submission ID: enter the ID issued by Ryze in the dedicated Devpost field.
 - Prize opt-ins: Best Accessible Education Project; Best Design.
 - Learner feedback: add only the number of actual learners tested and observations collected using [the learner check](USABILITY_TEST.md).
 
-The final Devpost entry should describe the exact version shown in its video. Do not claim a validated diagnosis, proven learning gains, professional translation, or a live deployment unless those have been verified.
+The final Devpost entry should describe the exact version shown in its video. Do not claim a validated diagnosis, proven learning gains, or professional translation unless those have been verified.

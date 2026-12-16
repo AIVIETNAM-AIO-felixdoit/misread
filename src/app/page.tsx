@@ -4,6 +4,9 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { PriceSwitch } from "./price-switch";
 import type { Diagnosis } from "@/lib/diagnosis";
 import { extraFeedback, extraUi } from "@/lib/extra-ui";
+import { gradeAssessment, gradeTransfer, validAnswers } from "@/lib/grading";
+import { lessons as lessonSources, publicLesson } from "@/lib/lessons";
+import { loadProgress, markProgress, storeProgress } from "@/lib/progress";
 import type {
   Assessment,
   Choice,
@@ -93,7 +96,7 @@ const ui = {
     newEnglishProblem: "ONE MORE ENGLISH WORD PROBLEM",
     transferSupport: "Need help? View simple English, Vietnamese and a diagram",
     loadError: "Lessons could not load. Please reload the page.",
-    saveError: "Your answer could not be saved. Please try again.",
+    saveError: "Progress could not be saved on this device. Check browser storage settings.",
     checking: "Checking...",
     languageLabel: "Support language",
     largeText: "Toggle larger text",
@@ -176,7 +179,7 @@ const ui = {
     newEnglishProblem: "THÊM MỘT ĐỀ TOÁN TIẾNG ANH",
     transferSupport: "Cần gợi ý? Xem tiếng Anh đơn giản, tiếng Việt và sơ đồ",
     loadError: "Không tải được bài học. Hãy tải lại trang.",
-    saveError: "Chưa lưu được câu trả lời. Hãy thử lại.",
+    saveError: "Chưa lưu được tiến độ trên thiết bị này. Hãy kiểm tra cài đặt lưu trữ của trình duyệt.",
     checking: "Đang kiểm tra...",
     languageLabel: "Ngôn ngữ hỗ trợ",
     largeText: "Bật tắt chữ lớn",
@@ -272,6 +275,8 @@ function localized(value: Localized | undefined, language: Language): string {
 function isExtraLanguage(language: Language): language is ExtraLanguage {
   return language === "es" || language === "zh" || language === "zh-Hant";
 }
+
+const lessonCatalog = lessonSources.map(publicLesson);
 
 let languageFallback: Language = "en";
 
@@ -371,25 +376,7 @@ function Prompt({ lesson }: { lesson: PublicLesson }) {
 }
 
 export default function Home() {
-  const [lessons, setLessons] = useState<PublicLesson[]>([]);
-  const [learnerId] = useState<string | null>(() => {
-    if (typeof window === "undefined") return null;
-    try {
-      const saved = localStorage.getItem("misread-learner-id");
-      if (
-        saved &&
-        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-          saved,
-        )
-      )
-        return saved;
-      const id = crypto.randomUUID();
-      localStorage.setItem("misread-learner-id", id);
-      return id;
-    } catch {
-      return crypto.randomUUID();
-    }
-  });
+  const lessons = lessonCatalog;
   const language = useSyncExternalStore<Language>(
     subscribeLanguage,
     savedLanguage,
@@ -409,8 +396,7 @@ export default function Home() {
   const [checkedTransfer, setCheckedTransfer] = useState<string | null>(null);
   const [completed, setCompleted] = useState<string[]>([]);
   const [mastered, setMastered] = useState<string[]>([]);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<"" | "load" | "save">("");
+  const [error, setError] = useState<"" | "save">("");
   const [audioMessage, setAudioMessage] = useState("");
 
   function chooseLanguage(next: Language) {
@@ -422,45 +408,17 @@ export default function Home() {
   }
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/lessons", { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error("Lessons unavailable");
-        return response.json() as Promise<{ lessons: PublicLesson[] }>;
-      })
-      .then((data) => {
-        if (!Array.isArray(data.lessons) || data.lessons.length === 0)
-          throw new Error("Empty catalog");
-        setLessons(data.lessons);
-      })
-      .catch((cause: unknown) => {
-        if (cause instanceof Error && cause.name !== "AbortError")
-          setError("load");
-      });
-    return () => controller.abort();
+    const timer = window.setTimeout(() => {
+      const progress = loadProgress(lessonSources.map((lesson) => lesson.id));
+      setCompleted(progress.completedLessonIds);
+      setMastered(progress.masteredLessonIds);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
-
-  useEffect(() => {
-    if (!learnerId) return;
-    const controller = new AbortController();
-    fetch(`/api/attempts?learnerId=${learnerId}`, { signal: controller.signal })
-      .then(
-        (response) =>
-          response.json() as Promise<{
-            completedLessonIds?: string[];
-            masteredLessonIds?: string[];
-          }>,
-      )
-      .then((data) => {
-        setCompleted(data.completedLessonIds ?? []);
-        setMastered(data.masteredLessonIds ?? []);
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [learnerId]);
 
   const t = ui[language];
   const lesson = lessons[lessonIndex];
+  const sourceLesson = lessonSources[lessonIndex];
   const answerChoices = lesson
     ? isExtraLanguage(language)
       ? lesson.answersByLanguage[language]
@@ -513,66 +471,39 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function advance() {
+  function advance() {
     if (step === "question") setStep("meaning");
     else if (step === "meaning") setStep("math");
     else if (step === "math") {
-      if (!lesson || !learnerId || !answer || !meaning || !math) return;
-      setPending(true);
-      setError("");
-      try {
-        const response = await fetch("/api/attempts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            learnerId,
-            lessonId: lesson.id,
-            answerId: answer,
-            meaningId: meaning,
-            mathId: math,
-          }),
-        });
-        if (!response.ok) throw new Error("Assessment failed");
-        setGrade((await response.json()) as Assessment);
-        setStep("result");
-      } catch {
-        setError("save");
-      } finally {
-        setPending(false);
-      }
+      if (!sourceLesson || !answer || !meaning || !math) return;
+      const answers = { answerId: answer, meaningId: meaning, mathId: math };
+      if (!validAnswers(sourceLesson, answers)) return;
+      setGrade(gradeAssessment(sourceLesson, answers));
+      setStep("result");
     } else if (step === "result") setStep("transfer");
     else if (step === "transfer") {
       if (transferFeedback?.completed && !transferFeedback.correct) {
         setStep("complete");
       } else {
-        if (!lesson || !learnerId || !grade || !transfer) return;
-        setPending(true);
-        setError("");
-        try {
-          const response = await fetch(`/api/attempts/${grade.attemptId}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              learnerId,
-              lessonId: lesson.id,
-              choiceId: transfer,
-            }),
-          });
-          if (!response.ok) throw new Error("Transfer failed");
-          const result = (await response.json()) as TransferFeedback;
-          setTransferFeedback(result);
-          setCheckedTransfer(transfer);
-          if (result.completed) {
-            setCompleted((previous) => [...new Set([...previous, lesson.id])]);
-            if (result.correct) {
-              setMastered((previous) => [...new Set([...previous, lesson.id])]);
-              setStep("complete");
-            }
-          }
-        } catch {
-          setError("save");
-        } finally {
-          setPending(false);
+        if (!sourceLesson || !transfer || !grade) return;
+        if (!sourceLesson.transfer.answers.some((choice) => choice.id === transfer)) return;
+        const result = gradeTransfer(
+          sourceLesson,
+          transfer,
+          transferFeedback?.attempts ?? 0,
+        );
+        setTransferFeedback(result);
+        setCheckedTransfer(transfer);
+        if (result.completed) {
+          const progress = markProgress(
+            { completedLessonIds: completed, masteredLessonIds: mastered },
+            sourceLesson.id,
+            result.mastered,
+          );
+          setCompleted(progress.completedLessonIds);
+          setMastered(progress.masteredLessonIds);
+          if (!storeProgress(progress)) setError("save");
+          if (result.correct) setStep("complete");
         }
       }
     }
@@ -655,7 +586,7 @@ export default function Home() {
                 <button
                   className="primary-button hero-button"
                   type="button"
-                  disabled={lessons.length === 0 || !learnerId}
+                  disabled={lessons.length === 0}
                   onClick={() => {
                     reset(0);
                     setStarted(true);
@@ -665,11 +596,6 @@ export default function Home() {
                   <Arrow />
                 </button>
                 <p className="micro-copy">{t.noAccount}</p>
-                {error === "load" && (
-                  <p role="alert" className="api-error">
-                    {t.loadError}
-                  </p>
-                )}
               </div>
               <div className="hero-art" aria-hidden="true">
                 <span className="art-star art-star-one">✳</span>
@@ -803,6 +729,8 @@ export default function Home() {
                             : t.resultHint
                           : step === "transfer"
                             ? t.transferHint
+                          : error === "save"
+                            ? t.saveError
                             : t.completeHint}
                 </p>
               </div>
@@ -1105,16 +1033,14 @@ export default function Home() {
                   <button
                     className="primary-button"
                     type="button"
-                    disabled={!canContinue || pending}
+                    disabled={!canContinue}
                     onClick={advance}
                   >
-                    {pending
-                      ? t.checking
-                      : step === "math"
-                        ? t.feedback
-                        : step === "result"
-                          ? t.newQuestion
-                          : t.continue}
+                    {step === "math"
+                      ? t.feedback
+                      : step === "result"
+                        ? t.newQuestion
+                        : t.continue}
                     <Arrow />
                   </button>
                 )}
@@ -1127,11 +1053,7 @@ export default function Home() {
             </div>
             <p className="lesson-footer">{t.learning}</p>
           </section>
-        ) : (
-          <section className="lesson-shell" aria-live="polite">
-            {error === "load" ? t.loadError : t.checking}
-          </section>
-        )}
+        ) : null}
         <footer className="site-footer">
           <span>
             misread<span className="brand-dot">.</span>

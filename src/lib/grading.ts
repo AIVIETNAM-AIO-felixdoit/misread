@@ -1,5 +1,5 @@
-import { diagnose } from "../lib/diagnosis.ts";
-import type { Assessment, Lesson } from "../lib/lesson-types";
+import { diagnose } from "./diagnosis.ts";
+import type { Assessment, Lesson, TransferFeedback } from "./lesson-types";
 import { lessonTranslations } from "./lesson-translations.ts";
 
 export type Answers = {
@@ -20,7 +20,6 @@ export function validAnswers(lesson: Lesson, answers: Answers): boolean {
 export function gradeAssessment(
   lesson: Lesson,
   answers: Answers,
-  attemptId: string,
 ): Assessment {
   const { es, zh } = lessonTranslations[lesson.id];
   const hant = lessonTranslations[lesson.id]["zh-Hant"];
@@ -28,7 +27,6 @@ export function gradeAssessment(
   const meaningCorrect = answers.meaningId === lesson.correctMeaning;
   const mathCorrect = answers.mathId === lesson.correctMath;
   return {
-    attemptId,
     diagnosis: originalCorrect
       ? "correct"
       : diagnose(meaningCorrect, mathCorrect),
@@ -74,5 +72,33 @@ export function gradeAssessment(
         },
       },
     },
+  };
+}
+
+export function gradeTransfer(
+  lesson: Lesson,
+  choiceId: string,
+  previousAttempts: number,
+): TransferFeedback {
+  const correct = choiceId === lesson.transfer.correct;
+  const attempts = previousAttempts + 1;
+  const completed = correct || attempts >= 2;
+  const extra = lessonTranslations[lesson.id];
+  return {
+    correct,
+    attempts,
+    completed,
+    mastered: correct,
+    ...(completed
+      ? {
+          correctAnswerId: lesson.transfer.correct,
+          explanation: {
+            ...lesson.transfer.explanation,
+            es: extra.es.transferExplanation,
+            zh: extra.zh.transferExplanation,
+            "zh-Hant": extra["zh-Hant"].transferExplanation,
+          },
+        }
+      : {}),
   };
 }
