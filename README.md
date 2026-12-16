@@ -43,7 +43,7 @@ For a wrong original answer, the app records whether the learner selected the in
 
 All learners answer the meaning and calculation checks, even if the first answer is correct. These are learning cues, **not a validated assessment** of a student. The eight lesson examples are curated and deterministic so the demo remains inspectable and works without external services.
 
-The [submission draft](SUBMISSION.md) includes a short description, a video outline, and a final checklist. The [learner check](USABILITY_TEST.md) provides a short protocol for gathering honest feedback before submission.
+The [Devpost copy](DEVPOST.md) and [submission draft](SUBMISSION.md) include the project description, a video outline, and a final checklist. The [learner check](USABILITY_TEST.md) provides a short protocol for gathering honest feedback before submission.
 
 ## Checks
 
