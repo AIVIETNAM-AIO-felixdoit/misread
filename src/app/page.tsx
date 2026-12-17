@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "./icons";
 import { PriceSwitch } from "./price-switch";
 import { choiceSeed, orderChoices } from "@/lib/choice-order";
@@ -410,6 +410,7 @@ function Prompt({ lesson }: { lesson: PublicLesson }) {
 
 export default function Home() {
   const lessons = lessonCatalog;
+  const stepHeading = useRef<HTMLHeadingElement>(null);
   const language = useSyncExternalStore<Language>(
     subscribeLanguage,
     savedLanguage,
@@ -547,6 +548,12 @@ export default function Home() {
     if (stepNumber > 1) setStep(sequence[stepNumber - 2]);
     else setStarted(false);
   }
+  // Each step replaces the screen, so move keyboard and screen reader focus to
+  // its heading instead of leaving it on a button that no longer exists.
+  useEffect(() => {
+    if (started) stepHeading.current?.focus();
+  }, [started, step, lessonIndex]);
+
   const canContinue =
     step === "result" ||
     (step === "question" && answer !== null) ||
@@ -566,12 +573,12 @@ export default function Home() {
               setStarted(false);
               if ("speechSynthesis" in window) speechSynthesis.cancel();
             }}
-            aria-label={t.homeLabel}
           >
-            <span className="brand-icon">
+            <span className="sr-only">{t.homeLabel}</span>
+            <span className="brand-icon" aria-hidden="true">
               m<i />
             </span>
-            <span>
+            <span aria-hidden="true">
               misread<span className="brand-dot">.</span>
             </span>
           </button>
@@ -579,7 +586,7 @@ export default function Home() {
             <button
               className="utility-button text-button"
               type="button"
-              aria-label={t.largeText}
+              aria-label={`A+ ${t.largeText}`}
               aria-pressed={large}
               onClick={() => setLarge(!large)}
             >
@@ -748,7 +755,9 @@ export default function Home() {
                   {String(stepNumber).padStart(2, "0")} /{" "}
                   {String(sequence.length).padStart(2, "0")}
                 </span>
-                <h1>{t[step]}</h1>
+                <h1 ref={stepHeading} tabIndex={-1}>
+                  {t[step]}
+                </h1>
                 <p>
                   {step === "question"
                     ? t.questionHint
