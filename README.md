@@ -113,7 +113,7 @@ To build the static site that is deployed:
 npm run build   # writes the static site to out/
 ```
 
-To deploy, import the repository into Vercel as a Next.js project, or run `vercel deploy --prod`.
+Pushes to `main` deploy to [misread.vercel.app](https://misread.vercel.app) after the GitHub Actions checks pass. The workflow builds on GitHub Actions and uploads the build to the existing Vercel project. It uses the repository's `VERCEL_TOKEN` Actions secret, scoped to this Vercel project. You can also start it manually with **Actions → CI and deploy → Run workflow**.
 
 After editing Simplified Chinese text, run `npm run generate:hant` and read the generated Traditional Chinese.
 
@@ -131,7 +131,7 @@ npm run check:responsive   # needs the site running and Chrome installed
 
 `npm run check:responsive` opens the site in Chrome, completes lesson 1 in each language at widths of 320, 390, 768 and 1280 pixels with large text on, and checks 140 screens for horizontal overflow, overlapping header controls and the Vietnamese font. It also reloads the page to confirm progress and language are kept, and fails if the page calls any `/api/` route. All 140 screens pass on the current build.
 
-GitHub Actions runs lint, type checks and the build on every push and pull request.
+GitHub Actions runs lint, tests, type checks and the build on every push and pull request. Production deployment runs only from `main` after those checks pass.
 
 ## Bugs we fixed
 
