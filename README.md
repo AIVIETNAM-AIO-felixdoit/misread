@@ -143,7 +143,7 @@ Smaller fixes: the site had no tab icon and returned a 404 on every load, a tagl
 
 ## Limitations
 
-- **No learner testing yet.** We have not run the lesson with real students, so we make no claim about learning gains. A five-minute protocol is in [`USABILITY_TEST.md`](USABILITY_TEST.md) and tracked in [#3](https://github.com/AIVIETNAM-AIO-felixdoit/misread/issues/3).
+- **Only three students have tried it.** All three answered lesson 1 and its new question correctly, explained “by” and “to”, and did not open a hint ([#3](https://github.com/AIVIETNAM-AIO-felixdoit/misread/issues/3)). Because nobody got the first question wrong, the wrong-answer feedback has not been tested with a learner, and we make no claim about learning gains. The protocol is in [`USABILITY_TEST.md`](USABILITY_TEST.md).
 - **Spanish and Chinese text has not been reviewed by native speakers** ([#2](https://github.com/AIVIETNAM-AIO-felixdoit/misread/issues/2)). An AI-assisted pass fixed wrong measure words, a missing subject and unclear wording, but this is not a human review.
 - **Not yet tested with a screen reader or on real phones** ([#4](https://github.com/AIVIETNAM-AIO-felixdoit/misread/issues/4), [#5](https://github.com/AIVIETNAM-AIO-felixdoit/misread/issues/5)).
 - **Eight lessons, multiple choice only.** Teachers cannot add their own phrases yet.
@@ -152,7 +152,7 @@ Smaller fixes: the site had no tab icon and returned a 404 on every load, a tagl
 
 ## What's next
 
-1. Test lesson 1 with students who learn math through English and fix what confuses them.
+1. Test lesson 1 with more students, especially ones who misread “raised by”, and fix what confuses them.
 2. Have the Spanish and Chinese text reviewed by native speakers.
 3. Let teachers write and review their own phrase pairs.
 4. Track whether a learner still gets a phrase right a few days later, not only straight after the lesson.
