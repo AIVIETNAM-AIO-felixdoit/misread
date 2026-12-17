@@ -12,6 +12,7 @@
 [![Ryze Hacks 2026](https://img.shields.io/badge/Ryze%20Hacks-2026-f8e9b9)](https://ryzeapp.org/hackathon)
 
 - **[Live demo](https://misread.vercel.app)**: runs in the browser, no account, no install
+- **[Demo video](https://youtu.be/P1Z1ffyRDAc)** (2 min 11 s)
 - Built from scratch during **[Ryze Hacks 2026](https://ryzeapp.org/hackathon)** (Devpost, December 10 to 17, 2026) by team SAFundamental
 - Tracks: Accessible Education, Best Design
 
@@ -127,7 +128,7 @@ npm run build
 npm run check:responsive   # needs the site running and Chrome installed
 ```
 
-`npm test` runs 7 tests. They cover the answer keys of every lesson, that the lesson data passed to the interface leaves out the answer keys, all four diagnosis outcomes, the two-try rule on the transfer question, translation completeness in every language, and how progress handles bad stored data.
+`npm test` runs 10 tests. They cover the answer keys of every lesson, that the lesson data passed to the interface leaves out the answer keys, all four diagnosis outcomes, the two-try rule on the transfer question, translation completeness in every language, and how progress handles bad stored data.
 
 `npm run check:responsive` opens the site in Chrome, completes lesson 1 in each language at widths of 320, 390, 768 and 1280 pixels with large text on, and checks 140 screens for horizontal overflow, overlapping header controls and the Vietnamese font. It also reloads the page to confirm progress and language are kept, and fails if the page calls any `/api/` route. All 140 screens pass on the current build.
 
@@ -139,7 +140,7 @@ GitHub Actions runs lint, tests, type checks and the build on every push and pul
 
 **The new question repeated the original phrase.** Lesson 1 asked “raised by $5” and then “raised by $6”. A learner could copy the pattern without reading, so a correct answer proved little. Each new question now uses the look-alike phrase that the feedback screen contrasts, such as “raised to”, “two more”, “at most” or “fewer than”.
 
-Smaller fixes: the site had no tab icon and returned a 404 on every load, a tagline appeared twice on lesson screens, and a hint diagram showed a doubled arrow. A regression test for the two main fixes is tracked in [#6](https://github.com/AIVIETNAM-AIO-felixdoit/misread/issues/6).
+Smaller fixes: the site had no tab icon and returned a 404 on every load, a tagline appeared twice on lesson screens, and a hint diagram showed a doubled arrow. Regression tests now cover the two main fixes ([#6](https://github.com/AIVIETNAM-AIO-felixdoit/misread/issues/6)).
 
 ## Limitations
 
