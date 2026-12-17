@@ -90,7 +90,7 @@ Grading is deterministic. The running app calls no AI model and no external API,
 | Lesson flow, grading, diagnosis, progress | Working, runs fully in the browser |
 | Eight lessons | Written by hand; there is no lesson generator |
 | Vietnamese and English text | Written by the team |
-| Spanish and Simplified Chinese text | Written by the team, not yet reviewed by a native speaker |
+| Spanish and Simplified Chinese text | Written by the team and checked line by line with an AI assistant; not yet reviewed by a native speaker |
 | Traditional Chinese text | Converted from Simplified Chinese with OpenCC |
 | Listen button | Depends on the voices the browser provides |
 
@@ -144,7 +144,7 @@ Smaller fixes: the site had no tab icon and returned a 404 on every load, a tagl
 ## Limitations
 
 - **No learner testing yet.** We have not run the lesson with real students, so we make no claim about learning gains. A five-minute protocol is in [`USABILITY_TEST.md`](USABILITY_TEST.md) and tracked in [#3](https://github.com/AIVIETNAM-AIO-felixdoit/misread/issues/3).
-- **Spanish and Chinese text has not been reviewed by native speakers** ([#2](https://github.com/AIVIETNAM-AIO-felixdoit/misread/issues/2)).
+- **Spanish and Chinese text has not been reviewed by native speakers** ([#2](https://github.com/AIVIETNAM-AIO-felixdoit/misread/issues/2)). An AI-assisted pass fixed wrong measure words, a missing subject and unclear wording, but this is not a human review.
 - **Not yet tested with a screen reader or on real phones** ([#4](https://github.com/AIVIETNAM-AIO-felixdoit/misread/issues/4), [#5](https://github.com/AIVIETNAM-AIO-felixdoit/misread/issues/5)).
 - **Eight lessons, multiple choice only.** Teachers cannot add their own phrases yet.
 - **Answer keys ship with the page's JavaScript**, because grading runs in the browser. This is a practice tool, not a secure test.

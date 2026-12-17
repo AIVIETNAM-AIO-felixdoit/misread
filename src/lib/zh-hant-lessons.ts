@@ -29,7 +29,7 @@ export const zhHantLessons = {
     "mathPrompt": "先不看英文句子：3 + 5 等於多少？",
     "explanation": "原價是 $3，再加 $5。",
     "contrastThis": "raised by $5 = 增加 $5",
-    "contrastOther": "raised to $5 = 增加到 $5",
+    "contrastOther": "raised to $5 = 漲到 $5（最終價格）",
     "diagramCaption": "原價 + 漲幅 = 新價格",
     "diagramValues": [
       "$3",
@@ -116,11 +116,11 @@ export const zhHantLessons = {
       "6 ✓",
       "7 ✓"
     ],
-    "transferSupport": "最多可以錯 8 題仍能通過。最多可以錯幾題？",
-    "transferExplanation": "錯 8 題仍能通過。“At most” 包括這個數字本身，但不能超過它。"
+    "transferSupport": "最多犯 8 個錯誤，仍然可以通過。最多可以犯幾個錯誤？",
+    "transferExplanation": "犯 8 個錯誤仍能通過。“At most” 包括這個數字本身，但不能超過它。"
   },
   "each-group": {
-    "title": "每組是什麼意思？",
+    "title": "“each” 是什麼意思？",
     "answerLabels": [
       "12 個蘋果",
       "7 個蘋果",
@@ -156,7 +156,7 @@ export const zhHantLessons = {
       "3 × 4",
       "12"
     ],
-    "transferSupport": "有 5 個盒子，一共裝了 10 支鉛筆。一共有多少支？",
+    "transferSupport": "有 5 個盒子，一共裝了 10 支鉛筆。一共有多少支鉛筆？",
     "transferExplanation": "一共 10 支。“In total” 是所有盒子的總數，所以不用乘以 5。"
   },
   "shared-equally": {
@@ -255,11 +255,11 @@ export const zhHantLessons = {
     "meanings": [
       {
         "id": "subtract",
-        "text": "從 Lia 的 9 張開始，減去 4 張"
+        "text": "從 Lia 的 9 個開始，減去 4 個"
       },
       {
         "id": "add",
-        "text": "從 Lia 的 9 張開始，再加 4 張"
+        "text": "從 Lia 的 9 個開始，再加 4 個"
       },
       {
         "id": "fixed",
@@ -270,7 +270,7 @@ export const zhHantLessons = {
     "explanation": "Ben 比 Lia 少四個貝殼。",
     "contrastThis": "4 fewer than 9 = 9 − 4",
     "contrastOther": "4 more than 9 = 9 + 4",
-    "diagramCaption": "從 Lia 的數量開始，再減去四",
+    "diagramCaption": "從 Lia 的數量開始，減去四個",
     "diagramValues": [
       "9",
       "− 4",
@@ -295,19 +295,19 @@ export const zhHantLessons = {
     "meanings": [
       {
         "id": "repeat",
-        "text": "每小時走 6 公里"
+        "text": "每小時騎行 6 公里"
       },
       {
         "id": "total",
-        "text": "全程一共走 6 公里"
+        "text": "全程一共騎行 6 公里"
       },
       {
         "id": "divide",
-        "text": "把 6 公里分到 3 小時"
+        "text": "把 6 公里平均分到 3 小時"
       }
     ],
     "mathPrompt": "6 × 3 等於多少？",
-    "explanation": "腳踏車每小時走 6 公里，共騎行三小時。",
+    "explanation": "腳踏車每小時騎行 6 公里，一共騎三小時。",
     "contrastThis": "6 per hour = 每小時 6 公里",
     "contrastOther": "6 in total = 全程共 6 公里",
     "diagramCaption": "三小時，每小時六公里",
