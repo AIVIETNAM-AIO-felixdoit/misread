@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { choiceSeed, orderChoices } from "./choice-order.ts";
 import { diagnose } from "./diagnosis.ts";
 import { lessons, publicLesson } from "./lessons.ts";
 import { lessonTranslations } from "./lesson-translations.ts";
@@ -185,4 +186,82 @@ test("device progress keeps mastered lessons and ignores malformed data", () => 
     parseProgress(JSON.stringify({ completedLessonIds: ["invalid"], masteredLessonIds: [ids[0]] }), ids),
     mastered,
   );
+});
+
+/** The four questions of a lesson with the id of each correct answer. */
+function lessonQuestions(lesson) {
+  return [
+    ["question", lesson.answers, lesson.correctAnswer],
+    ["meaning", lesson.meanings.en, lesson.correctMeaning],
+    ["math", lesson.mathAnswers, lesson.correctMath],
+    ["transfer", lesson.transfer.answers, lesson.transfer.correct],
+  ];
+}
+
+function correctSlot(lesson, step, choices, correctId) {
+  return orderChoices(choices, choiceSeed(lesson.id, step)).findIndex(
+    (choice) => choice.id === correctId,
+  );
+}
+
+test("choice order is stable and keeps every choice", () => {
+  const choices = lessons[0].answers;
+  const seed = choiceSeed(lessons[0].id, "question");
+  const first = orderChoices(choices, seed);
+  assert.deepEqual(orderChoices(choices, seed), first);
+  assert.deepEqual(
+    first.map((choice) => choice.id).sort(),
+    choices.map((choice) => choice.id).sort(),
+  );
+  assert.deepEqual(
+    choices.map((choice) => choice.id),
+    lessons[0].answers.map((choice) => choice.id),
+    "ordering must not change the lesson data",
+  );
+});
+
+test("correct answers do not all sit in the same slot", () => {
+  const usedSlots = new Set();
+  for (const lesson of lessons) {
+    const slots = lessonQuestions(lesson).map(([step, choices, correctId]) =>
+      correctSlot(lesson, step, choices, correctId),
+    );
+    assert.ok(slots.every((slot) => slot >= 0), `${lesson.id} lost an answer`);
+    assert.ok(
+      new Set(slots).size > 1,
+      `${lesson.id}: every correct answer is choice ${String.fromCharCode(65 + slots[0])}`,
+    );
+    for (const slot of slots) usedSlots.add(slot);
+  }
+  assert.ok(usedSlots.has(0), "no correct answer is ever choice A");
+  assert.ok(usedSlots.size > 1, "every correct answer is in the same slot");
+});
+
+/**
+ * The phrase a lesson teaches. A short single-word keyword such as "by" is
+ * too common on its own, so it is joined to the word before it ("raised by").
+ */
+function keyPhrase(lesson) {
+  const keyword = lesson.keyword.toLowerCase();
+  if (keyword.includes(" ") || keyword.length > 3) return keyword;
+  const words = lesson.prompt.toLowerCase().match(/[a-z]+/g) ?? [];
+  const index = words.indexOf(keyword);
+  return index > 0 ? `${words[index - 1]} ${keyword}` : keyword;
+}
+
+test("transfer questions do not repeat the lesson's key phrase", () => {
+  assert.equal(keyPhrase(lessons.find((l) => l.id === "raised-by")), "raised by");
+  for (const lesson of lessons) {
+    const phrase = keyPhrase(lesson);
+    const transfer = lesson.transfer.prompt.toLowerCase().replace(/\s+/g, " ");
+    assert.ok(
+      lesson.prompt.toLowerCase().includes(phrase),
+      `${lesson.id}: key phrase "${phrase}" is not in the original problem`,
+    );
+    assert.equal(
+      new RegExp(`\\b${phrase}\\b`).test(transfer),
+      false,
+      `${lesson.id}: transfer repeats "${phrase}"`,
+    );
+  }
 });

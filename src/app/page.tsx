@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Icon } from "./icons";
 import { PriceSwitch } from "./price-switch";
+import { choiceSeed, orderChoices } from "@/lib/choice-order";
 import type { Diagnosis } from "@/lib/diagnosis";
 import { extraFeedback, extraUi } from "@/lib/extra-ui";
 import { gradeAssessment, gradeTransfer, validAnswers } from "@/lib/grading";
@@ -356,18 +357,6 @@ function DiagramValue({ value, language }: { value: string; language: Language }
       )}
     </>
   );
-}
-
-/** Stable per-question order so the right answer is not always first. */
-function orderChoices(choices: Choice[], seed: string): Choice[] {
-  const rank = (id: string) => {
-    let hash = 2166136261;
-    for (const char of `${seed}:${id}`) {
-      hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
-    }
-    return hash >>> 0;
-  };
-  return [...choices].sort((a, b) => rank(a.id) - rank(b.id));
 }
 
 function Choices({
@@ -796,7 +785,7 @@ export default function Home() {
                   </div>
                   <Choices
                     choices={answerChoices}
-                    seed={`${lesson.id}:question`}
+                    seed={choiceSeed(lesson.id, "question")}
                     selected={answer}
                     choose={setAnswer}
                     label={t.question}
@@ -814,7 +803,7 @@ export default function Home() {
                   </p>
                   <Choices
                     choices={lesson.meanings[language] ?? lesson.meanings.en}
-                    seed={`${lesson.id}:meaning`}
+                    seed={choiceSeed(lesson.id, "meaning")}
                     selected={meaning}
                     choose={setMeaning}
                     label={t.meaning}
@@ -829,7 +818,7 @@ export default function Home() {
                   </div>
                   <Choices
                     choices={lesson.mathAnswers}
-                    seed={`${lesson.id}:math`}
+                    seed={choiceSeed(lesson.id, "math")}
                     selected={math}
                     choose={setMath}
                     label={t.math}
@@ -1010,7 +999,7 @@ export default function Home() {
                   </details>
                   <Choices
                     choices={transferChoices}
-                    seed={`${lesson.id}:transfer`}
+                    seed={choiceSeed(lesson.id, "transfer")}
                     selected={transfer}
                     choose={setTransfer}
                     label={t.transfer}
